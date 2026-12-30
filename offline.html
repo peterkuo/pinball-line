@@ -5,102 +5,319 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="pinball-line — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Pinball Line — a minimalist retro night-market pinball board with spring plunger gauge, peg grid, and 3-light bingo bonus.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="pinball-line">
-  <meta property="og:description" content="pinball-line — a simple offline counter for phones, tablets and desktops.">
-  <title>pinball-line</title>
+  <meta property="og:title" content="Pinball Line">
+  <meta property="og:description" content="Hold to pull the spring plunger and launch 10 marbles through the geometric peg grid. Light 3 adjacent slots for +500 Bingo.">
+  <title>Pinball Line</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #232a25;
+  --soft: #5c665f;
+  --accent: #2f5a47;
+  --accent-ink: #f8f7f2;
+  --line: #dfddd3;
+  --btn: #e8e6dc;
+  --board-frame: #1c2023;
+  --radius: 12px;
+  --top-gap: 40px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body[data-theme="lcd"] {
+  --bg: #d9dfc9;
+  --surface: #e6ebd7;
+  --ink: #1e271b;
+  --soft: #43503d;
+  --accent: #222e1f;
+  --accent-ink: #d9dfc9;
+  --line: #b4bfa0;
+  --btn: #c8d1b5;
+  --board-frame: #9aa880;
+}
+
+* { box-sizing: border-box; }
 [hidden] { display: none !important; }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
-@supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
-}
-@media (max-width: 600px) {
-  :root { --top-gap: 12px }
-}
-@media (max-height: 500px) {
-  :root { --top-gap: 28px }
-}
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto; user-select:text; -webkit-user-select:text; pointer-events:auto; white-space:nowrap }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:min(7.4rem,100%); max-width:100%; white-space:nowrap }
-.lang-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:.75rem }
-.lang-row label { font-weight:600; flex:0 0 auto }
-.lang-row #language { flex:1 1 auto; min-width:min(7.4rem,100%); max-width:100% }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#share { display:block; width:100%; margin-top:.75rem; background:var(--line,#e5e5dc); overflow-wrap:anywhere }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
+@supports (height: 1svh) { :root { --top-gap: clamp(20px, 3svh, 40px); } }
+@media (max-width: 600px) { :root { --top-gap: 8px; } }
+@media (max-height: 500px) { :root { --top-gap: 6px; } }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+html, body { margin: 0; padding: 0; min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--ink); }
+body {
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right, 0px))
+           max(12px, env(safe-area-inset-bottom, 0px))
+           max(14px, env(safe-area-inset-left, 0px));
+  display: flex;
+  justify-content: center;
+}
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { display:none; position:fixed; inset:max(14px,env(safe-area-inset-top,0px)) auto auto 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { display:block; opacity:1 }
+.app-shell { width: min(100%, 56rem); min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+.brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.brand strong { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+.meta-line { font-size: 0.82rem; color: var(--soft); white-space: nowrap; user-select: text; -webkit-user-select: text; }
+.top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+button, select, #offline {
+  min-width: 44px; min-height: 44px; font: inherit; border: 0; border-radius: 10px;
+  background: var(--btn); color: inherit; padding: 8px 12px; cursor: pointer; touch-action: manipulation;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+}
+button:disabled { opacity: 0.45; cursor: default; }
+button:active:not(:disabled) { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.icon-btn { width: 44px; height: 44px; padding: 0; font-weight: 700; }
+.pill-btn { height: 44px; padding: 0 12px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; }
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; align-items: start; min-width: 0; }
+.stage-col { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
+
+.mobile-hud {
+  display: none; width: 100%; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 6px 12px; align-items: center; justify-content: space-between; gap: 8px;
+}
+.mh-item { display: flex; flex-direction: column; min-width: 0; }
+.mh-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--soft); line-height: 1.1; }
+.mh-item output { font-size: 1.04rem; font-weight: 700; line-height: 1.2; }
+
+.stage-wrap {
+  position: relative; width: 100%; max-width: 400px; aspect-ratio: 9 / 11; max-height: min(490px, calc(100dvh - 180px));
+  background: var(--board-frame); border-radius: 14px; overflow: hidden; border: 2px solid var(--line);
+  user-select: none; -webkit-user-select: none; touch-action: none;
+}
+#board { display: block; width: 100%; height: 100%; }
+
+.stage-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(20, 24, 26, 0.56); }
+body[data-theme="lcd"] .stage-overlay { background: rgba(154, 168, 128, 0.8); }
+
+.overlay-card {
+  width: min(100%, 280px); max-height: 100%; overflow-y: auto; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 14px; padding: 16px 14px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.overlay-title { margin: 0; font-size: 1.3rem; font-weight: 800; }
+.overlay-sub { margin: 0; font-size: 0.86rem; color: var(--soft); }
+.badge-new { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+.final-score { font-size: 2.2rem; font-weight: 800; line-height: 1.05; }
+.overlay-actions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.primary-btn { width: 100%; min-height: 46px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.secondary-btn { width: 100%; min-height: 44px; background: var(--btn); color: var(--ink); font-weight: 600; }
+
+.launch-bar { width: min(100%, 400px); display: flex; flex-direction: column; gap: 6px; }
+.power-track { width: 100%; height: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.power-fill { height: 100%; width: 0%; background: var(--accent); }
+.launch-btn {
+  width: 100%; min-height: 52px; background: var(--accent); color: var(--accent-ink);
+  font-weight: 700; font-size: 0.98rem; border-radius: 12px; user-select: none; -webkit-user-select: none;
+}
+
+.side-panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+.stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stat-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stat-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--soft); }
+.stat-num { font-size: 1.45rem; font-weight: 800; line-height: 1.15; }
+.action-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.share-btn { width: 100%; min-height: 44px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.desk-keys { margin: 0; font-size: 0.78rem; color: var(--soft); }
+
+dialog { color: var(--ink); width: min(92vw, 28rem); max-height: 86dvh; overflow: auto; border: 0; border-radius: 16px; background: var(--surface); padding: 20px; }
+dialog::backdrop { background: rgba(25, 32, 28, 0.45); }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+h2 { margin: 0; font-size: 1.2rem; }
+h3 { margin: 1rem 0 0.25rem; font-size: 0.95rem; }
+p { margin-top: 0.25rem; }
+.lang-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 0.75rem; }
+.lang-row label { font-weight: 600; flex: 0 0 auto; }
+#language { flex: 1 1 auto; min-width: min(7.4rem, 100%); max-width: 100%; white-space: nowrap; }
+.how-to { margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
+.how-to ul { margin: 0.35rem 0 0; padding-inline-start: 1.2rem; font-size: 0.9rem; line-height: 1.5; }
+.how-to li { margin-bottom: 0.35rem; }
+#offline { display: block; margin-top: 1rem; text-align: center; overflow-wrap: anywhere; }
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--btn); overflow-wrap: anywhere; margin-top: 0.75rem; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+footer { border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: 0.85rem; font-size: 0.9rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--soft); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--btn); text-decoration: none; padding: 8px 12px; border-radius: 10px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+
+#toast {
+  display: none; position: fixed; inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%); margin: 0; padding: 10px 16px; border: 0; border-radius: 999px;
+  background: var(--ink); color: var(--surface); font-size: 0.92rem; max-width: min(92vw, 24rem);
+  text-align: center; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); pointer-events: none; opacity: 0; transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show { display: block; opacity: 1; }
+
+@media (max-width: 859px) {
+  .app-shell { gap: 8px; }
+  .topbar { min-height: 44px; }
+  .brand strong { font-size: 1.05rem; }
+  .meta-line { font-size: 0.74rem; }
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .mobile-hud { display: flex; }
+  .stage-wrap { max-width: 100%; max-height: min(46dvh, 380px); width: auto; }
+  .launch-bar { width: 100%; }
+  .telemetry-card, .info-card { display: none; }
+  .side-panel { gap: 8px; }
+  .card { padding: 8px 10px; }
+}
+
+@media (max-height: 500px) and (min-width: 600px) {
+  body { padding-block: 4px; }
+  .app-shell { gap: 4px; }
+  .topbar { min-height: 44px; }
+  .workspace { grid-template-columns: minmax(0, 1fr) 280px; gap: 10px; align-items: stretch; }
+  .stage-col { gap: 6px; justify-content: center; }
+  .mobile-hud { display: none; }
+  .telemetry-card { display: block; }
+  .info-card { display: none; }
+  .stage-wrap { position: relative; max-height: calc(100dvh - 122px); width: auto; }
+  .stage-overlay { inset: 0; padding: 6px; border-radius: 12px; }
+  .overlay-card { width: 100%; padding: 8px 10px; gap: 5px; }
+  .overlay-title { font-size: 1.05rem; }
+  .final-score { font-size: 1.5rem; }
+  .launch-btn { min-height: 44px; }
+  .side-panel { gap: 6px; }
+  .card { padding: 7px 10px; }
+  .stat-grid { gap: 4px; }
+  .stat-num { font-size: 1.2rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
-<body>
-  <main>
-    <header>
-      <strong dir="ltr">pinball-line</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+<body data-theme="geo">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong data-text="appTitle">Pinball Line</strong>
+        <span class="meta-line" dir="ltr"><small id="version"></small> · by TaiOne</span>
+      </div>
+      <div class="top-actions">
+        <button id="themeToggle" type="button" class="pill-btn" aria-label="Switch visual theme">GEO</button>
+        <button id="muteBtn" type="button" class="icon-btn" aria-label="Toggle sound" aria-pressed="false">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
-  </main>
+
+    <main class="workspace">
+      <section class="stage-col" aria-label="Pinball board">
+        <div class="mobile-hud" aria-live="off">
+          <div class="mh-item">
+            <span class="mh-label" data-text="score">Score</span>
+            <output id="mScoreVal" class="num" dir="ltr">0</output>
+          </div>
+          <div class="mh-item">
+            <span class="mh-label" data-text="balls">Balls</span>
+            <output id="mBallsVal" class="num" dir="ltr">10</output>
+          </div>
+          <div class="mh-item">
+            <span class="mh-label" data-text="best">Best</span>
+            <output id="mBestVal" class="num" dir="ltr">0</output>
+          </div>
+        </div>
+
+        <div class="stage-wrap">
+          <canvas id="board" width="360" height="440" role="img" aria-label="Pinball Line peg board"></canvas>
+
+          <div id="stageOverlay" class="stage-overlay" hidden>
+            <div class="overlay-card">
+              <span id="newBestBadge" class="badge-new" data-text="newBest" hidden>New Best</span>
+              <h2 class="overlay-title" data-text="roundOver">Round Complete</h2>
+              <output id="finalScoreVal" class="final-score num" dir="ltr">0</output>
+              <p class="overlay-sub"><span data-text="bingos">Bingos</span>: <strong id="finalBingoVal" class="num" dir="ltr">0</strong></p>
+              <div class="overlay-actions">
+                <button id="retryBtn" type="button" class="primary-btn" data-text="playAgain">Play Again</button>
+                <button id="overlayShareBtn" type="button" class="secondary-btn" data-text="shareChallenge">Share</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="launch-bar">
+          <div class="power-track"><div id="powerFill" class="power-fill"></div></div>
+          <button id="launchBtn" type="button" class="launch-btn" data-text="holdLaunch">Hold to Launch</button>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Stats and controls">
+        <div class="card telemetry-card">
+          <div class="stat-grid">
+            <div class="stat-cell">
+              <span class="stat-label" data-text="score">Score</span>
+              <output id="scoreVal" class="stat-num num" dir="ltr">0</output>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-text="best">Best</span>
+              <output id="bestVal" class="stat-num num" dir="ltr">0</output>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-text="balls">Balls</span>
+              <output id="ballsVal" class="stat-num num" dir="ltr">10</output>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-text="bingos">Bingos</span>
+              <output id="bingoVal" class="stat-num num" dir="ltr">0</output>
+            </div>
+          </div>
+        </div>
+
+        <div class="card action-card">
+          <button id="restartBtn" type="button" class="secondary-btn" data-text="restart">Restart</button>
+          <button id="share" type="button" class="share-btn" data-text="shareChallenge">Share</button>
+        </div>
+
+        <div class="card info-card">
+          <p class="desk-keys" data-text="deskKeys">Hold Space / Button to Charge · Release to Launch</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
+    <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
@@ -108,7 +325,14 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+    <div class="how-to">
+      <h3 data-text="howToTitle">How to play</h3>
+      <ul>
+        <li data-text="ruleLaunch">Hold Space or the Launch button to pull the spring plunger, then release to fire each of your 10 marbles.</li>
+        <li data-text="ruleSlots">Control your pull strength to aim across the peg grid toward high-value slots (up to 500 pts in the center).</li>
+        <li data-text="ruleBingo">Light up any 3 adjacent slots to trigger a +500 Bingo bonus and clear those three lights for another chain!</li>
+      </ul>
+    </div>
     <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
@@ -797,6 +1021,337 @@ const messages = {
   }
 };
 
+const gameMessages = {
+  "en": {
+    "appTitle": "Pinball Line",
+    "score": "Score",
+    "best": "Best",
+    "balls": "Balls",
+    "bingos": "Bingos",
+    "holdLaunch": "Hold to Launch",
+    "roundOver": "Round Complete",
+    "newBest": "New Best",
+    "restart": "Restart",
+    "playAgain": "Play Again",
+    "shareChallenge": "Share",
+    "deskKeys": "Hold Space / Button to Charge · Release to Launch",
+    "howToTitle": "How to play",
+    "ruleLaunch": "Hold Space or the Launch button to pull the spring plunger, then release to fire each of your 10 marbles.",
+    "ruleSlots": "Control your pull strength to aim across the peg grid toward high-value slots (up to 500 pts in the center).",
+    "ruleBingo": "Light up any 3 adjacent slots to trigger a +500 Bingo bonus and clear those three lights for another chain!"
+  },
+  "zh-TW": {
+    "appTitle": "夜市彈珠台",
+    "score": "分數",
+    "best": "最佳",
+    "balls": "剩餘彈珠",
+    "bingos": "賓果連線",
+    "holdLaunch": "按住蓄力發射",
+    "roundOver": "本局結束",
+    "newBest": "新紀錄",
+    "restart": "重來",
+    "playAgain": "再玩一局",
+    "shareChallenge": "分享戰績",
+    "deskKeys": "按住空白鍵／按鈕蓄力 · 放開發射彈珠",
+    "howToTitle": "玩法說明",
+    "ruleLaunch": "按住空白鍵或發射按鈕拉開右側彈簧拉桿，看準蓄力刻度放開發射共 10 顆彈珠。",
+    "ruleSlots": "控制拉桿力道讓彈珠穿過極簡釘陣落入高分槽位（正中央高達 500 分）。",
+    "ruleBingo": "點亮任意相鄰 3 盞槽位燈即觸發 +500 賓果加分並重置該 3 燈繼續連線！"
+  },
+  "zh-CN": {
+    "appTitle": "夜市弹珠台",
+    "score": "分数",
+    "best": "最佳",
+    "balls": "剩余弹珠",
+    "bingos": "宾果连线",
+    "holdLaunch": "按住蓄力发射",
+    "roundOver": "本局结束",
+    "newBest": "新纪录",
+    "restart": "重来",
+    "playAgain": "再玩一局",
+    "shareChallenge": "分享战绩",
+    "deskKeys": "按住空格／按钮蓄力 · 松开发射弹珠",
+    "howToTitle": "玩法说明",
+    "ruleLaunch": "按住空格或发射按钮拉开右侧弹簧拉杆，看准蓄力刻度松开发射共 10 颗弹珠。",
+    "ruleSlots": "控制拉杆力度让弹珠穿过极简钉阵落入高分槽位（正中央高达 500 分）。",
+    "ruleBingo": "点亮任意相邻 3 盏槽位灯即触发 +500 宾果加分并重置继续连线！"
+  },
+  "ja": {
+    "appTitle": "ピンボールライン",
+    "score": "スコア",
+    "best": "ベスト",
+    "balls": "残り玉",
+    "bingos": "ビンゴ",
+    "holdLaunch": "長押しで発射",
+    "roundOver": "ラウンド終了",
+    "newBest": "新記録",
+    "restart": "リスタート",
+    "playAgain": "もう一度",
+    "shareChallenge": "共有",
+    "deskKeys": "Space / ボタン長押しでチャージ · 離して発射",
+    "howToTitle": "遊び方",
+    "ruleLaunch": "Spaceまたはボタンを長押ししてバネを引き、離して全10玉を打ち出します。",
+    "ruleSlots": "力加減を調整して釘の間を抜け、高得点スロット（中央500点）を狙いましょう。",
+    "ruleBingo": "隣り合う3つのスロットを点灯させると+500ビンゴボーナス！"
+  },
+  "ko": {
+    "appTitle": "핀볼 라인",
+    "score": "점수",
+    "best": "최고",
+    "balls": "남은 구슬",
+    "bingos": "빙고",
+    "holdLaunch": "길게 눌러 발사",
+    "roundOver": "라운드 종료",
+    "newBest": "신기록",
+    "restart": "다시 시작",
+    "playAgain": "다시 플레이",
+    "shareChallenge": "공유",
+    "deskKeys": "Space / 버튼 길게 눌러 충전 · 떼면 발사",
+    "howToTitle": "플레이 방법",
+    "ruleLaunch": "Space나 발사 버튼을 길게 눌러 스프링을 당긴 뒤 놓아 10개의 구슬을 발사하세요.",
+    "ruleSlots": "힘을 조절해 못 사이를 통과하고 중앙 500점 슬롯을 노려보세요.",
+    "ruleBingo": "인접한 슬롯 3개를 켜면 +500 빙고 보너스가 발동합니다!"
+  },
+  "es": {
+    "appTitle": "Pinball Line",
+    "score": "Puntos",
+    "best": "Mejor",
+    "balls": "Bolas",
+    "bingos": "Bingos",
+    "holdLaunch": "Mantén para lanzar",
+    "roundOver": "Ronda terminada",
+    "newBest": "Nuevo récord",
+    "restart": "Reiniciar",
+    "playAgain": "Jugar de nuevo",
+    "shareChallenge": "Compartir",
+    "deskKeys": "Mantén Espacio / Botón · Suelta para lanzar",
+    "howToTitle": "Cómo jugar",
+    "ruleLaunch": "Mantén Espacio o el botón para tensar el resorte y suelta para lanzar tus 10 canicas.",
+    "ruleSlots": "Ajusta la fuerza para caer en las ranuras de mayor valor (500 pts en el centro).",
+    "ruleBingo": "Ilumina 3 ranuras seguidas para lograr +500 puntos de Bingo."
+  },
+  "pt": {
+    "appTitle": "Pinball Line",
+    "score": "Pontos",
+    "best": "Melhor",
+    "balls": "Bolas",
+    "bingos": "Bingos",
+    "holdLaunch": "Segure para lançar",
+    "roundOver": "Rodada concluída",
+    "newBest": "Novo recorde",
+    "restart": "Reiniciar",
+    "playAgain": "Jogar novamente",
+    "shareChallenge": "Compartilhar",
+    "deskKeys": "Segure Espaço / Botão · Solte para lançar",
+    "howToTitle": "Como jogar",
+    "ruleLaunch": "Segure Espaço ou o botão para puxar a mola e solte para lançar suas 10 bolinhas.",
+    "ruleSlots": "Controle a força para acertar as canaletas de maior pontuação (500 no centro).",
+    "ruleBingo": "Acenda 3 canaletas vizinhas para ganhar +500 de bônus Bingo!"
+  },
+  "fr": {
+    "appTitle": "Pinball Line",
+    "score": "Score",
+    "best": "Record",
+    "balls": "Billes",
+    "bingos": "Bingos",
+    "holdLaunch": "Maintenir pour tirer",
+    "roundOver": "Manche terminée",
+    "newBest": "Nouveau record",
+    "restart": "Recommencer",
+    "playAgain": "Rejouer",
+    "shareChallenge": "Partager",
+    "deskKeys": "Maintenez Espace / Bouton · Relâchez pour tirer",
+    "howToTitle": "Règles du jeu",
+    "ruleLaunch": "Maintenez Espace ou le bouton pour tendre le ressort puis relâchez vos 10 billes.",
+    "ruleSlots": "Dosez la puissance pour viser les cases centrales jusqu’à 500 points.",
+    "ruleBingo": "Allumez 3 cases adjacentes pour déclencher un bonus Bingo de +500 !"
+  },
+  "de": {
+    "appTitle": "Pinball Line",
+    "score": "Punkte",
+    "best": "Rekord",
+    "balls": "Kugeln",
+    "bingos": "Bingos",
+    "holdLaunch": "Halten & Abschuss",
+    "roundOver": "Runde beendet",
+    "newBest": "Neuer Rekord",
+    "restart": "Neustart",
+    "playAgain": "Nochmal",
+    "shareChallenge": "Teilen",
+    "deskKeys": "Leertaste / Button halten · Loslassen zum Abschuss",
+    "howToTitle": "Spielanleitung",
+    "ruleLaunch": "Halte Leertaste oder Button gedrückt, um die Feder zu spannen und 10 Kugeln abzufeuern.",
+    "ruleSlots": "Steuere die Kraft durch das Nagelfeld in die hohen Punktfächer (Mitte: 500).",
+    "ruleBingo": "Drei benachbarte beleuchtete Fächer bringen +500 Bingo-Bonus!"
+  },
+  "it": {
+    "appTitle": "Pinball Line",
+    "score": "Punti",
+    "best": "Record",
+    "balls": "Biglie",
+    "bingos": "Bingo",
+    "holdLaunch": "Tieni per lanciare",
+    "roundOver": "Round completato",
+    "newBest": "Nuovo record",
+    "restart": "Ricomincia",
+    "playAgain": "Rigioca",
+    "shareChallenge": "Condividi",
+    "deskKeys": "Tieni Spazio / Pulsante · Rilascia per lanciare",
+    "howToTitle": "Come giocare",
+    "ruleLaunch": "Tieni premuto Spazio o il pulsante per caricare la molla e lanciare le 10 biglie.",
+    "ruleSlots": "Dosa la spinta attraverso i perni verso le caselle centrali da 500 punti.",
+    "ruleBingo": "Accendi 3 caselle vicine per un bonus Bingo da +500!"
+  },
+  "ru": {
+    "appTitle": "Pinball Line",
+    "score": "Счёт",
+    "best": "Рекорд",
+    "balls": "Шарики",
+    "bingos": "Бинго",
+    "holdLaunch": "Держите для пуска",
+    "roundOver": "Раунд окончен",
+    "newBest": "Новый рекорд",
+    "restart": "Заново",
+    "playAgain": "Ещё раз",
+    "shareChallenge": "Поделиться",
+    "deskKeys": "Удерживайте Пробел / кнопку · Отпустите для пуска",
+    "howToTitle": "Как играть",
+    "ruleLaunch": "Удерживайте Пробел или кнопку, чтобы натянуть пружину и запустить 10 шариков.",
+    "ruleSlots": "Регулируйте силу броска, попадая в ценные лунки (до 500 в центре).",
+    "ruleBingo": "Зажгите 3 соседние лунки ради бонуса +500 Бинго!"
+  },
+  "tr": {
+    "appTitle": "Pinball Line",
+    "score": "Puan",
+    "best": "En İyi",
+    "balls": "Bilye",
+    "bingos": "Bingo",
+    "holdLaunch": "Basılı Tut ve Fırlat",
+    "roundOver": "Tur Bitti",
+    "newBest": "Yeni Rekor",
+    "restart": "Yeniden",
+    "playAgain": "Tekrar Oyna",
+    "shareChallenge": "Paylaş",
+    "deskKeys": "Boşluk / Düğme basılı tut · Bırakıp fırlat",
+    "howToTitle": "Nasıl oynanır",
+    "ruleLaunch": "Yayı germek için Boşluk veya düğmeye basılı tut, bırakarak 10 bilyeni fırlat.",
+    "ruleSlots": "Gücü ayarlayarak çivilerden geçip ortadaki 500 puanlık yuvayı hedefle.",
+    "ruleBingo": "Yan yana 3 yuvayı yakarak +500 Bingo bonusu kazan!"
+  },
+  "ar": {
+    "appTitle": "Pinball Line",
+    "score": "النقاط",
+    "best": "الأفضل",
+    "balls": "الكرات",
+    "bingos": "بينغو",
+    "holdLaunch": "اضغط مطولًا للإطلاق",
+    "roundOver": "انتهت الجولة",
+    "newBest": "رقم جديد",
+    "restart": "إعادة",
+    "playAgain": "العب مجددًا",
+    "shareChallenge": "مشاركة",
+    "deskKeys": "اضغط مطولًا على مسافة / الزر · اترك للإطلاق",
+    "howToTitle": "طريقة اللعب",
+    "ruleLaunch": "اضغط مطولًا لسحب النابض ثم اترك لإطلاق كراتك العشر.",
+    "ruleSlots": "اضبط قوة السحب للوصول إلى الخانات العالية (حتى 500 في المنتصف).",
+    "ruleBingo": "أضئ 3 خانات متجاورة لتحصل على مكافأة بينغو +500!"
+  },
+  "hi": {
+    "appTitle": "Pinball Line",
+    "score": "स्कोर",
+    "best": "सर्वश्रेष्ठ",
+    "balls": "कंचे",
+    "bingos": "बिंगो",
+    "holdLaunch": "दबाए रखें और छोड़ें",
+    "roundOver": "राउंड पूरा",
+    "newBest": "नया रिकॉर्ड",
+    "restart": "फिर शुरू",
+    "playAgain": "फिर खेलें",
+    "shareChallenge": "साझा करें",
+    "deskKeys": "Space / बटन दबाए रखें · छोड़ने पर लॉन्च",
+    "howToTitle": "कैसे खेलें",
+    "ruleLaunch": "स्प्रिंग खींचने के लिए Space या बटन दबाए रखें और अपने 10 कंचे लॉन्च करें।",
+    "ruleSlots": "सही शक्ति चुनकर बीच के 500-अंक वाले स्लॉट पर निशाना लगाएँ।",
+    "ruleBingo": "लगातार 3 स्लॉट जलाने पर +500 बिंगो बोनस मिलता है!"
+  },
+  "bn": {
+    "appTitle": "Pinball Line",
+    "score": "স্কোর",
+    "best": "সেরা",
+    "balls": "মার্বেল",
+    "bingos": "বিঙ্গো",
+    "holdLaunch": "চেপে ধরে ছাড়ুন",
+    "roundOver": "রাউন্ড শেষ",
+    "newBest": "নতুন রেকর্ড",
+    "restart": "আবার শুরু",
+    "playAgain": "আবার খেলুন",
+    "shareChallenge": "শেয়ার",
+    "deskKeys": "Space / বোতাম চেপে ধরুন · ছেড়ে লঞ্চ করুন",
+    "howToTitle": "খেলার নিয়ম",
+    "ruleLaunch": "স্প্রিং টানতে Space বা বোতাম চেপে ধরুন এবং ১০টি মার্বেল ছুঁড়ুন।",
+    "ruleSlots": "সঠিক শক্তি বেছে মাঝের ৫০০ পয়েন্টের স্লটে লক্ষ্য করুন।",
+    "ruleBingo": "পাশাপাশি ৩টি স্লট জ্বালালে +500 বিঙ্গো বোনাস পাবেন!"
+  },
+  "id": {
+    "appTitle": "Pinball Line",
+    "score": "Skor",
+    "best": "Terbaik",
+    "balls": "Kelereng",
+    "bingos": "Bingo",
+    "holdLaunch": "Tahan untuk Luncur",
+    "roundOver": "Ronde Selesai",
+    "newBest": "Rekor Baru",
+    "restart": "Ulang",
+    "playAgain": "Main Lagi",
+    "shareChallenge": "Bagikan",
+    "deskKeys": "Tahan Spasi / Tombol · Lepas untuk meluncur",
+    "howToTitle": "Cara bermain",
+    "ruleLaunch": "Tahan Spasi atau tombol untuk menarik pegas, lalu lepas untuk meluncurkan 10 kelereng.",
+    "ruleSlots": "Atur tenaga tarikan agar kelereng jatuh ke slot bernilai tinggi (tengah 500 poin).",
+    "ruleBingo": "Nyalakan 3 slot bersebelahan untuk bonus Bingo +500!"
+  },
+  "vi": {
+    "appTitle": "Pinball Line",
+    "score": "Điểm",
+    "best": "Tốt nhất",
+    "balls": "Bi còn",
+    "bingos": "Bingo",
+    "holdLaunch": "Giữ để bắn",
+    "roundOver": "Hết lượt",
+    "newBest": "Kỷ lục mới",
+    "restart": "Chơi lại",
+    "playAgain": "Chơi lại",
+    "shareChallenge": "Chia sẻ",
+    "deskKeys": "Giữ Space / Nút để tích lực · Thả để bắn",
+    "howToTitle": "Cách chơi",
+    "ruleLaunch": "Giữ Space hoặc nút bắn để kéo lò xo, thả tay để bắn lần lượt 10 viên bi.",
+    "ruleSlots": "Canh lực bắn qua lưới đinh để rơi vào ô điểm cao (ô giữa 500 điểm).",
+    "ruleBingo": "Thắp sáng 3 ô liền kề để nhận thưởng Bingo +500!"
+  },
+  "th": {
+    "appTitle": "Pinball Line",
+    "score": "คะแนน",
+    "best": "ดีที่สุด",
+    "balls": "ลูกแก้ว",
+    "bingos": "บิงโก",
+    "holdLaunch": "กดค้างเพื่อยิง",
+    "roundOver": "จบรอบ",
+    "newBest": "สถิติใหม่",
+    "restart": "เริ่มใหม่",
+    "playAgain": "เล่นอีกครั้ง",
+    "shareChallenge": "แชร์",
+    "deskKeys": "กด Space / ปุ่มค้างเพื่อชาร์จ · ปล่อยเพื่อยิง",
+    "howToTitle": "วิธีเล่น",
+    "ruleLaunch": "กด Space หรือปุ่มค้างเพื่อดึงสปริง แล้วปล่อยเพื่อยิงลูกแก้วทั้งหมด 10 ลูก",
+    "ruleSlots": "กะแรงยิงให้ลูกแก้วผ่านตะปูลงช่องคะแนนสูง (ช่องกลาง 500 คะแนน)",
+    "ruleBingo": "เปิดไฟช่องติดกัน 3 ช่องรับโบนัสบิงโก +500 ทันที!"
+  }
+};
+
+for (const [lang, extra] of Object.entries(gameMessages)) {
+  if (messages[lang]) Object.assign(messages[lang], extra);
+}
+
 function matchLanguage(tag) {
   if (!tag) return;
   const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
@@ -818,90 +1373,438 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
-const el = id => document.getElementById(id);
-const storageKey = 'pinball-line.language';
-const language = el('language');
-const dialog = document.querySelector('dialog');
-const toast = el('toast');
-let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
-  clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
-  if (typeof toast.showPopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    try { toast.showPopover(); } catch {}
-  }
-  toast.classList.add('show');
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
-    if (typeof toast.hidePopover === 'function') {
-      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    }
-  }, durationMs);
-}
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+(function (root) {
+  const FIXED_DT = 1 / 60;
+  const W = 360;
+  const H = 440;
+  const BALL_R = 7;
+  const PEG_R = 4.5;
+  const GRAVITY = 520;
+  const BALLS_PER_ROUND = 10;
+  const SLOTS = 7; // bottom score slots
+  const SLOT_POINTS = [50, 100, 200, 500, 200, 100, 50];
 
-function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
-  const moreApps = el('moreApps');
-  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
-  const fb = el('feedback');
-  if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
-    const params = new URLSearchParams({ app: 'pinball-line', v: ver, lang: code });
-    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
-  }
-}
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
-  }
-  translate();
-};
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-const shareBtn = el('share');
-if (shareBtn) {
-  // For result/interactive apps, move #share to the main page and include a readable summary (R053/R102).
-  shareBtn.onclick = async () => {
-    const code = choice || detectLanguage(navigator.languages, navigator.language);
-    const t = messages[code];
-    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
-    const title = document.title;
-    const summary = url ? `${title} — ${url}` : title;
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share(url ? { title, text: title, url } : { title, text: title });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
+  function createPegs() {
+    const pegs = [];
+    const rows = 7;
+    const topY = 104;
+    const rowGap = 36;
+    const playW = W - 44; // leave right launcher channel (x: 320..360)
+    for (let r = 0; r < rows; r++) {
+      const cols = r % 2 === 0 ? 6 : 7;
+      const margin = r % 2 === 0 ? 34 : 20;
+      const step = (playW - margin * 2) / (cols - 1);
+      for (let c = 0; c < cols; c++) {
+        pegs.push({
+          x: margin + c * step,
+          y: topY + r * rowGap,
+          lit: 0
+        });
       }
     }
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    return pegs;
+  }
+
+  function createInitialState() {
+    return {
+      status: 'playing', // 'playing' | 'ended'
+      pegs: createPegs(),
+      ballsLeft: BALLS_PER_ROUND,
+      ball: null, // { x, y, vx, vy, inLane }
+      score: 0,
+      litSlots: new Array(SLOTS).fill(false), // bingo bonus when 3 adjacent slots are lit
+      bingoCount: 0,
+      lastSlot: -1,
+      lastPoints: 0,
+      events: []
+    };
+  }
+
+  function launch(state, power = 0.7) {
+    if (state.status !== 'playing' || state.ball || state.ballsLeft <= 0) return false;
+    const pwr = Math.max(0.25, Math.min(1.0, power));
+    state.ballsLeft -= 1;
+    // Launch up the right chute; even minimum power (0.25) clears y=34 (v_min = sqrt(2*520*370) ~= 620.3)
+    const speedY = -(660 + pwr * 220);
+    state.ball = {
+      x: W - 20,
+      y: H - 36,
+      vx: 0,
+      vy: speedY,
+      inLane: true,
+      launchPower: pwr
+    };
+    state.events.push({ type: 'launch', power: pwr });
+    return true;
+  }
+
+  function stepFixed(state, dt = FIXED_DT) {
+    state.events = [];
+    for (const p of state.pegs) {
+      if (p.lit > 0) p.lit = Math.max(0, p.lit - dt * 3);
+    }
+
+    if (state.status !== 'playing' || !state.ball) return state;
+
+    const b = state.ball;
+    const playRight = W - 40;
+
+    if (b.inLane) {
+      b.vy += GRAVITY * dt;
+      b.y += b.vy * dt;
+      if (b.y <= 34) {
+        b.y = 34;
+        b.inLane = false;
+        // Convert remaining upward momentum + power into leftward horizontal arc across top
+        b.vx = -(150 + b.launchPower * 210);
+        b.vy = 20;
+      } else if (b.vy > 0 && b.y > H - 36) {
+        // Safety fallback: always clear the chute if velocity was damped
+        b.y = H - 36;
+        b.vy = -680;
+      }
+      return state;
+    }
+
+    b.vy += GRAVITY * dt;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+
+    // Playfield walls
+    if (b.x < BALL_R + 6) { b.x = BALL_R + 6; b.vx = Math.abs(b.vx) * 0.72; }
+    else if (b.x > playRight - BALL_R) { b.x = playRight - BALL_R; b.vx = -Math.abs(b.vx) * 0.72; }
+    if (b.y < BALL_R + 6) { b.y = BALL_R + 6; b.vy = Math.abs(b.vy) * 0.65; }
+
+    // Peg collisions
+    for (const p of state.pegs) {
+      const dx = b.x - p.x;
+      const dy = b.y - p.y;
+      const dist = Math.hypot(dx, dy);
+      const minDist = BALL_R + PEG_R;
+      if (dist > 0.001 && dist < minDist) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        b.x = p.x + nx * minDist;
+        b.y = p.y + ny * minDist;
+        const dot = b.vx * nx + b.vy * ny;
+        if (dot < 0) {
+          const nudge = Math.abs(nx) < 0.05 ? (nx < 0 ? -14 : 14) : 0;
+          b.vx = (b.vx - 2 * dot * nx) * 0.76 + nudge;
+          b.vy = (b.vy - 2 * dot * ny) * 0.76;
+          p.lit = 1;
+          state.events.push({ type: 'peg' });
+        }
+      }
+    }
+
+    // Bottom slot capture
+    if (b.y >= H - 30) {
+      const slotW = playRight / SLOTS;
+      const slotIdx = Math.max(0, Math.min(SLOTS - 1, Math.floor(b.x / slotW)));
+      let pts = SLOT_POINTS[slotIdx];
+      state.litSlots[slotIdx] = true;
+
+      // Check 3-in-a-row bingo lights!
+      let bingo = false;
+      for (let i = 0; i <= SLOTS - 3; i++) {
+        if (state.litSlots[i] && state.litSlots[i + 1] && state.litSlots[i + 2]) {
+          bingo = true;
+          state.litSlots[i] = state.litSlots[i + 1] = state.litSlots[i + 2] = false;
+          state.bingoCount += 1;
+          pts += 500;
+          break;
+        }
+      }
+
+      state.score += pts;
+      state.lastSlot = slotIdx;
+      state.lastPoints = pts;
+      state.ball = null;
+      state.events.push({ type: bingo ? 'bingo' : 'slot', slot: slotIdx, pts });
+
+      if (state.ballsLeft <= 0) {
+        state.status = 'ended';
+        state.events.push({ type: 'ended', score: state.score });
+      }
+    }
+
+    return state;
+  }
+
+  const api = {
+    FIXED_DT,
+    W,
+    H,
+    BALL_R,
+    PEG_R,
+    SLOTS,
+    SLOT_POINTS,
+    BALLS_PER_ROUND,
+    createInitialState,
+    launch,
+    stepFixed
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.PinballLineEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+<script>
+'use strict';
+
+(function (root) {
+  let ctx = null;
+  let muted = false;
+
+  function ensureContext() {
+    if (muted) return null;
+    if (!ctx && typeof AudioContext !== 'undefined') {
+      try { ctx = new AudioContext(); } catch { return null; }
+    }
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function tone(freq, dur, type = 'triangle', gainVal = 0.08, endFreq = null, delay = 0) {
+    const ac = ensureContext();
+    if (!ac) return;
+    const now = ac.currentTime + delay;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.01);
+  }
+
+  const api = {
+    setMuted(val) { muted = Boolean(val); },
+    launch(power = 0.7) { tone(180 + power * 100, 0.12, 'sawtooth', 0.08, 420 + power * 180); },
+    peg() { tone(520 + Math.random() * 180, 0.04, 'triangle', 0.055); },
+    slot(pts = 100) { tone(pts >= 500 ? 784 : 440, 0.12, 'square', 0.075, pts >= 500 ? 1046 : 587); },
+    bingo() {
+      tone(523, 0.08, 'square', 0.08, null, 0);
+      tone(659, 0.08, 'square', 0.08, null, 0.08);
+      tone(784, 0.08, 'square', 0.08, null, 0.16);
+      tone(1046, 0.18, 'square', 0.09, null, 0.24);
+    },
+    release() {
+      if (!ctx) return;
       try {
-        await navigator.clipboard.writeText(summary);
-        showToast(t.shareCopied);
-        return;
+        if (typeof ctx.close === 'function') ctx.close().catch(() => {});
+        else if (typeof ctx.suspend === 'function') ctx.suspend().catch(() => {});
       } catch {}
+      ctx = null;
+    }
+  };
+
+  if (typeof root.addEventListener === 'function') {
+    root.addEventListener('pagehide', () => api.release());
+  }
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.PinballLineAudio = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+<script>
+'use strict';
+
+(() => {
+  const Engine = globalThis.PinballLineEngine;
+  const AudioFx = globalThis.PinballLineAudio;
+  const el = id => document.getElementById(id);
+
+  const STORAGE = {
+    lang: 'pinball-line.language',
+    theme: 'pinball-line.theme',
+    muted: 'pinball-line.muted',
+    best: 'pinball-line.best'
+  };
+
+  const language = el('language');
+  const dialog = document.querySelector('dialog');
+  const toast = el('toast');
+  let toastTimer = 0;
+
+  function showToast(message, durationMs = 1800) {
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    toast.textContent = String(message ?? '');
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+    }, durationMs);
+  }
+
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem(STORAGE.lang)); } catch {}
+  el('version').textContent = RELEASE;
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    language.add(new Option(text.name, code));
+  }
+
+  function currentT() {
+    const code = choice || detectLanguage(navigator.languages, navigator.language);
+    return { code, t: messages[code] || messages.en };
+  }
+  function readStore(key, fallback = '') {
+    try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch { return fallback; }
+  }
+  function writeStore(key, val) { try { localStorage.setItem(key, String(val)); } catch {} }
+
+  let theme = readStore(STORAGE.theme, 'geo') === 'lcd' ? 'lcd' : 'geo';
+  let muted = readStore(STORAGE.muted, '0') === '1';
+  AudioFx.setMuted(muted);
+
+  function getBest() { return parseInt(readStore(STORAGE.best, '0'), 10) || 0; }
+  function saveBest(score) {
+    if (score > getBest()) { writeStore(STORAGE.best, score); return true; }
+    return false;
+  }
+
+  let state = Engine.createInitialState();
+  let isNewBest = false;
+  let charging = false;
+  let chargeTime = 0;
+
+  globalThis.webAppCanReload = () => state.status === 'ended' || (state.ballsLeft === Engine.BALLS_PER_ROUND && !state.ball);
+
+  function applyTheme() {
+    document.body.dataset.theme = theme;
+    el('themeToggle').textContent = theme === 'lcd' ? 'LCD' : 'GEO';
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'lcd' ? '#d9dfc9' : '#f5f3ec');
+  }
+  function applyMuteUI() {
+    el('muteBtn').setAttribute('aria-pressed', String(muted));
+    el('iconSoundOn').hidden = muted;
+    el('iconSoundOff').hidden = !muted;
+  }
+
+  function syncUI() {
+    const best = Math.max(state.score, getBest());
+    el('scoreVal').textContent = String(state.score);
+    el('bestVal').textContent = String(best);
+    el('ballsVal').textContent = String(state.ballsLeft);
+    el('bingoVal').textContent = String(state.bingoCount);
+
+    el('mScoreVal').textContent = String(state.score);
+    el('mBallsVal').textContent = String(state.ballsLeft);
+    el('mBestVal').textContent = String(best);
+
+    el('launchBtn').disabled = state.status !== 'playing' || Boolean(state.ball) || state.ballsLeft <= 0;
+
+    el('stageOverlay').hidden = state.status !== 'ended';
+    if (state.status === 'ended') {
+      el('newBestBadge').hidden = !isNewBest;
+      el('finalScoreVal').textContent = String(state.score);
+      el('finalBingoVal').textContent = String(state.bingoCount);
+    }
+  }
+
+  function translate() {
+    const { code, t } = currentT();
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = t.appTitle || 'Pinball Line';
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    for (const id of ['language', 'help', 'close']) {
+      if (el(id) && t[id]) el(id).setAttribute('aria-label', t[id]);
+    }
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (t[key] !== undefined) node.textContent = t[key];
+    }
+    const moreApps = el('moreApps');
+    if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'pinball-line', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    syncUI();
+  }
+
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem(STORAGE.lang, choice);
+      else localStorage.removeItem(STORAGE.lang);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  function resetRound() {
+    charging = false;
+    chargeTime = 0;
+    el('powerFill').style.width = '0%';
+    isNewBest = false;
+    state = Engine.createInitialState();
+    syncUI();
+  }
+
+  function currentPower() {
+    // Smooth triangle wave oscillation 0.25..1.0 so players can time the exact gauge mark
+    const cycle = (chargeTime % 1.4) / 1.4;
+    const tri = cycle < 0.5 ? cycle * 2 : (1 - cycle) * 2;
+    return 0.25 + tri * 0.75;
+  }
+
+  function startCharge() {
+    if (state.status !== 'playing' || state.ball || state.ballsLeft <= 0) return;
+    charging = true;
+    chargeTime = 0;
+  }
+
+  function releaseCharge() {
+    if (!charging) return;
+    const pwr = currentPower();
+    charging = false;
+    chargeTime = 0;
+    el('powerFill').style.width = '0%';
+    if (Engine.launch(state, pwr)) {
+      AudioFx.launch(pwr);
+      syncUI();
+    }
+  }
+
+  async function handleShare() {
+    const { t } = currentT();
+    let url = '';
+    if (/^https?:$/.test(location.protocol)) {
+      url = new URL(location.origin + location.pathname).toString();
+    }
+    const title = t.appTitle || 'Pinball Line';
+    const text = `${title} — ${state.score} (${t.bingos}: ${state.bingoCount})`;
+    const summary = url ? `${text}\n${url}` : text;
+    if (typeof navigator.share === 'function') {
+      try { await navigator.share(url ? { title, text, url } : { title, text }); return; } catch (err) { if (err?.name === 'AbortError') return; }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try { await navigator.clipboard.writeText(summary); showToast(t.shareCopied); return; } catch {}
     }
     try {
       const area = document.createElement('textarea');
@@ -914,20 +1817,139 @@ if (shareBtn) {
       const ok = document.execCommand('copy');
       area.remove();
       showToast(ok ? t.shareCopied : t.shareFailed);
-    } catch {
-      showToast(t.shareFailed);
-    }
-  };
-}
-translate();
+    } catch { showToast(t.shareFailed); }
+  }
 
-// Replace this demo with the actual tool.
-let count = 0;
-globalThis.webAppCanReload = () => count === 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+  const launchBtn = el('launchBtn');
+  launchBtn.addEventListener('pointerdown', e => { e.preventDefault(); startCharge(); });
+  launchBtn.addEventListener('pointerup', () => releaseCharge());
+  launchBtn.addEventListener('pointercancel', () => { charging = false; el('powerFill').style.width = '0%'; });
+  launchBtn.addEventListener('pointerleave', () => { if (charging) releaseCharge(); });
+
+  el('help').onclick = () => dialog.showModal();
+  el('themeToggle').onclick = () => { theme = theme === 'geo' ? 'lcd' : 'geo'; writeStore(STORAGE.theme, theme); applyTheme(); };
+  el('muteBtn').onclick = () => { muted = !muted; AudioFx.setMuted(muted); writeStore(STORAGE.muted, muted ? '1' : '0'); applyMuteUI(); };
+  el('restartBtn').onclick = () => resetRound();
+  el('retryBtn').onclick = () => resetRound();
+  el('share').onclick = () => handleShare();
+  el('overlayShareBtn').onclick = () => handleShare();
+
+  window.addEventListener('keydown', e => {
+    if (dialog.open || e.repeat) return;
+    if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); startCharge(); }
+    else if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); resetRound(); }
+    else if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey) { el('muteBtn').click(); }
+  });
+  window.addEventListener('keyup', e => {
+    if (e.key === ' ' || e.key === 'ArrowDown') releaseCharge();
+  });
+  window.addEventListener('blur', () => { charging = false; el('powerFill').style.width = '0%'; });
+
+  const canvas = el('board');
+  const ctx = canvas.getContext('2d');
+
+  function getPalette() {
+    if (theme === 'lcd') {
+      return { bg: '#b4c096', lane: '#a4b186', wall: '#43503d', peg: '#43503d', pegLit: '#1e271b', ball: '#1e271b', slotLit: '#1e271b', text: '#1e271b', textInv: '#b4c096' };
+    }
+    return { bg: '#1c2023', lane: '#242a2e', wall: '#505a55', peg: '#85918a', pegLit: '#f5f3ec', ball: '#d99b26', slotLit: '#49a078', text: '#f5f3ec', textInv: '#1c2023' };
+  }
+
+  function render() {
+    const pal = getPalette();
+    const playRight = Engine.W - 40;
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, Engine.W, Engine.H);
+
+    // Launcher chute on right
+    ctx.fillStyle = pal.lane;
+    ctx.fillRect(playRight, 60, 40, Engine.H - 60);
+    ctx.fillStyle = pal.wall;
+    ctx.fillRect(playRight, 76, 3, Engine.H - 76);
+
+    // Spring plunger visual inside chute
+    const pwr = charging ? currentPower() : 0;
+    const plungerY = Engine.H - 28 + pwr * 20;
+    ctx.fillStyle = pal.peg;
+    ctx.fillRect(playRight + 10, plungerY, 20, 8);
+    ctx.fillRect(playRight + 18, plungerY + 8, 4, Engine.H - plungerY);
+
+    // Waiting marble in chute if ready
+    if (!state.ball && state.ballsLeft > 0) {
+      ctx.fillStyle = pal.ball;
+      ctx.beginPath();
+      ctx.arc(playRight + 20, plungerY - Engine.BALL_R - 1, Engine.BALL_R, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Pegs
+    for (const p of state.pegs) {
+      ctx.fillStyle = p.lit > 0.1 ? pal.pegLit : pal.peg;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Engine.PEG_R + (p.lit > 0.1 ? 1.5 : 0), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Bottom 7 score slots + Bingo lights
+    const slotW = playRight / Engine.SLOTS;
+    ctx.font = '700 11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    for (let i = 0; i < Engine.SLOTS; i++) {
+      const sx = i * slotW;
+      const lit = state.litSlots[i];
+      ctx.fillStyle = lit ? pal.slotLit : pal.lane;
+      ctx.fillRect(sx + 2, Engine.H - 36, slotW - 4, 34);
+      ctx.fillStyle = pal.wall;
+      ctx.fillRect(sx, Engine.H - 42, 2, 42);
+      ctx.fillStyle = lit ? pal.textInv : pal.text;
+      ctx.fillText(String(Engine.SLOT_POINTS[i]), sx + slotW / 2, Engine.H - 14);
+    }
+
+    // Active ball
+    if (state.ball) {
+      ctx.fillStyle = pal.ball;
+      ctx.beginPath();
+      ctx.arc(state.ball.x, state.ball.y, Engine.BALL_R, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  let lastTime = performance.now();
+  let accumulator = 0;
+
+  function frame(now) {
+    const rawDt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+    accumulator += rawDt;
+
+    if (charging) {
+      chargeTime += rawDt;
+      el('powerFill').style.width = `${Math.round(currentPower() * 100)}%`;
+    }
+
+    let changed = false;
+    while (accumulator >= Engine.FIXED_DT) {
+      Engine.stepFixed(state, Engine.FIXED_DT);
+      accumulator -= Engine.FIXED_DT;
+      for (const ev of state.events) {
+        if (ev.type === 'peg') AudioFx.peg();
+        else if (ev.type === 'bingo') { AudioFx.bingo(); changed = true; }
+        else if (ev.type === 'slot') { AudioFx.slot(ev.pts); changed = true; }
+        else if (ev.type === 'ended') { isNewBest = saveBest(state.score); changed = true; }
+      }
+    }
+
+    render();
+    if (changed) syncUI();
+    requestAnimationFrame(frame);
+  }
+
+  applyTheme();
+  applyMuteUI();
+  translate();
+  requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
