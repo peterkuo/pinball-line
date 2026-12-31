@@ -35,7 +35,8 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -71,7 +72,8 @@ const messages = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -107,7 +109,8 @@ const messages = {
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -143,7 +146,8 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -179,7 +183,8 @@ const messages = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -215,7 +220,8 @@ const messages = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -251,7 +257,8 @@ const messages = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -287,7 +294,8 @@ const messages = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -323,7 +331,8 @@ const messages = {
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -359,7 +368,8 @@ const messages = {
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -395,7 +405,8 @@ const messages = {
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -431,7 +442,8 @@ const messages = {
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -467,7 +479,8 @@ const messages = {
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -503,7 +516,8 @@ const messages = {
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -539,7 +553,8 @@ const messages = {
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -575,7 +590,8 @@ const messages = {
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -611,7 +627,8 @@ const messages = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -647,7 +664,8 @@ const messages = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
@@ -668,7 +686,8 @@ const gameMessages = {
     "howToTitle": "How to play",
     "ruleLaunch": "Hold Space or the Launch button to pull the spring plunger, then release to fire each of your 10 marbles.",
     "ruleSlots": "Control your pull strength to aim across the peg grid toward high-value slots (up to 500 pts in the center).",
-    "ruleBingo": "Light up any 3 adjacent slots to trigger a +500 Bingo bonus and clear those three lights for another chain!"
+    "ruleBingo": "Light up any 3 adjacent slots to trigger a +500 Bingo bonus and clear those three lights for another chain!",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "appTitle": "夜市彈珠台",
@@ -686,7 +705,8 @@ const gameMessages = {
     "howToTitle": "玩法說明",
     "ruleLaunch": "按住空白鍵或發射按鈕拉開右側彈簧拉桿，看準蓄力刻度放開發射共 10 顆彈珠。",
     "ruleSlots": "控制拉桿力道讓彈珠穿過極簡釘陣落入高分槽位（正中央高達 500 分）。",
-    "ruleBingo": "點亮任意相鄰 3 盞槽位燈即觸發 +500 賓果加分並重置該 3 燈繼續連線！"
+    "ruleBingo": "點亮任意相鄰 3 盞槽位燈即觸發 +500 賓果加分並重置該 3 燈繼續連線！",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "appTitle": "夜市弹珠台",
@@ -704,7 +724,8 @@ const gameMessages = {
     "howToTitle": "玩法说明",
     "ruleLaunch": "按住空格或发射按钮拉开右侧弹簧拉杆，看准蓄力刻度松开发射共 10 颗弹珠。",
     "ruleSlots": "控制拉杆力度让弹珠穿过极简钉阵落入高分槽位（正中央高达 500 分）。",
-    "ruleBingo": "点亮任意相邻 3 盏槽位灯即触发 +500 宾果加分并重置继续连线！"
+    "ruleBingo": "点亮任意相邻 3 盏槽位灯即触发 +500 宾果加分并重置继续连线！",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "appTitle": "ピンボールライン",
@@ -722,7 +743,8 @@ const gameMessages = {
     "howToTitle": "遊び方",
     "ruleLaunch": "Spaceまたはボタンを長押ししてバネを引き、離して全10玉を打ち出します。",
     "ruleSlots": "力加減を調整して釘の間を抜け、高得点スロット（中央500点）を狙いましょう。",
-    "ruleBingo": "隣り合う3つのスロットを点灯させると+500ビンゴボーナス！"
+    "ruleBingo": "隣り合う3つのスロットを点灯させると+500ビンゴボーナス！",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "appTitle": "핀볼 라인",
@@ -740,7 +762,8 @@ const gameMessages = {
     "howToTitle": "플레이 방법",
     "ruleLaunch": "Space나 발사 버튼을 길게 눌러 스프링을 당긴 뒤 놓아 10개의 구슬을 발사하세요.",
     "ruleSlots": "힘을 조절해 못 사이를 통과하고 중앙 500점 슬롯을 노려보세요.",
-    "ruleBingo": "인접한 슬롯 3개를 켜면 +500 빙고 보너스가 발동합니다!"
+    "ruleBingo": "인접한 슬롯 3개를 켜면 +500 빙고 보너스가 발동합니다!",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "appTitle": "Pinball Line",
@@ -758,7 +781,8 @@ const gameMessages = {
     "howToTitle": "Cómo jugar",
     "ruleLaunch": "Mantén Espacio o el botón para tensar el resorte y suelta para lanzar tus 10 canicas.",
     "ruleSlots": "Ajusta la fuerza para caer en las ranuras de mayor valor (500 pts en el centro).",
-    "ruleBingo": "Ilumina 3 ranuras seguidas para lograr +500 puntos de Bingo."
+    "ruleBingo": "Ilumina 3 ranuras seguidas para lograr +500 puntos de Bingo.",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "appTitle": "Pinball Line",
@@ -776,7 +800,8 @@ const gameMessages = {
     "howToTitle": "Como jogar",
     "ruleLaunch": "Segure Espaço ou o botão para puxar a mola e solte para lançar suas 10 bolinhas.",
     "ruleSlots": "Controle a força para acertar as canaletas de maior pontuação (500 no centro).",
-    "ruleBingo": "Acenda 3 canaletas vizinhas para ganhar +500 de bônus Bingo!"
+    "ruleBingo": "Acenda 3 canaletas vizinhas para ganhar +500 de bônus Bingo!",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "appTitle": "Pinball Line",
@@ -794,7 +819,8 @@ const gameMessages = {
     "howToTitle": "Règles du jeu",
     "ruleLaunch": "Maintenez Espace ou le bouton pour tendre le ressort puis relâchez vos 10 billes.",
     "ruleSlots": "Dosez la puissance pour viser les cases centrales jusqu’à 500 points.",
-    "ruleBingo": "Allumez 3 cases adjacentes pour déclencher un bonus Bingo de +500 !"
+    "ruleBingo": "Allumez 3 cases adjacentes pour déclencher un bonus Bingo de +500 !",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "appTitle": "Pinball Line",
@@ -812,7 +838,8 @@ const gameMessages = {
     "howToTitle": "Spielanleitung",
     "ruleLaunch": "Halte Leertaste oder Button gedrückt, um die Feder zu spannen und 10 Kugeln abzufeuern.",
     "ruleSlots": "Steuere die Kraft durch das Nagelfeld in die hohen Punktfächer (Mitte: 500).",
-    "ruleBingo": "Drei benachbarte beleuchtete Fächer bringen +500 Bingo-Bonus!"
+    "ruleBingo": "Drei benachbarte beleuchtete Fächer bringen +500 Bingo-Bonus!",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "appTitle": "Pinball Line",
@@ -830,7 +857,8 @@ const gameMessages = {
     "howToTitle": "Come giocare",
     "ruleLaunch": "Tieni premuto Spazio o il pulsante per caricare la molla e lanciare le 10 biglie.",
     "ruleSlots": "Dosa la spinta attraverso i perni verso le caselle centrali da 500 punti.",
-    "ruleBingo": "Accendi 3 caselle vicine per un bonus Bingo da +500!"
+    "ruleBingo": "Accendi 3 caselle vicine per un bonus Bingo da +500!",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "appTitle": "Pinball Line",
@@ -848,7 +876,8 @@ const gameMessages = {
     "howToTitle": "Как играть",
     "ruleLaunch": "Удерживайте Пробел или кнопку, чтобы натянуть пружину и запустить 10 шариков.",
     "ruleSlots": "Регулируйте силу броска, попадая в ценные лунки (до 500 в центре).",
-    "ruleBingo": "Зажгите 3 соседние лунки ради бонуса +500 Бинго!"
+    "ruleBingo": "Зажгите 3 соседние лунки ради бонуса +500 Бинго!",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "appTitle": "Pinball Line",
@@ -866,7 +895,8 @@ const gameMessages = {
     "howToTitle": "Nasıl oynanır",
     "ruleLaunch": "Yayı germek için Boşluk veya düğmeye basılı tut, bırakarak 10 bilyeni fırlat.",
     "ruleSlots": "Gücü ayarlayarak çivilerden geçip ortadaki 500 puanlık yuvayı hedefle.",
-    "ruleBingo": "Yan yana 3 yuvayı yakarak +500 Bingo bonusu kazan!"
+    "ruleBingo": "Yan yana 3 yuvayı yakarak +500 Bingo bonusu kazan!",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "appTitle": "Pinball Line",
@@ -884,7 +914,8 @@ const gameMessages = {
     "howToTitle": "طريقة اللعب",
     "ruleLaunch": "اضغط مطولًا لسحب النابض ثم اترك لإطلاق كراتك العشر.",
     "ruleSlots": "اضبط قوة السحب للوصول إلى الخانات العالية (حتى 500 في المنتصف).",
-    "ruleBingo": "أضئ 3 خانات متجاورة لتحصل على مكافأة بينغو +500!"
+    "ruleBingo": "أضئ 3 خانات متجاورة لتحصل على مكافأة بينغو +500!",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "appTitle": "Pinball Line",
@@ -902,7 +933,8 @@ const gameMessages = {
     "howToTitle": "कैसे खेलें",
     "ruleLaunch": "स्प्रिंग खींचने के लिए Space या बटन दबाए रखें और अपने 10 कंचे लॉन्च करें।",
     "ruleSlots": "सही शक्ति चुनकर बीच के 500-अंक वाले स्लॉट पर निशाना लगाएँ।",
-    "ruleBingo": "लगातार 3 स्लॉट जलाने पर +500 बिंगो बोनस मिलता है!"
+    "ruleBingo": "लगातार 3 स्लॉट जलाने पर +500 बिंगो बोनस मिलता है!",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "appTitle": "Pinball Line",
@@ -920,7 +952,8 @@ const gameMessages = {
     "howToTitle": "খেলার নিয়ম",
     "ruleLaunch": "স্প্রিং টানতে Space বা বোতাম চেপে ধরুন এবং ১০টি মার্বেল ছুঁড়ুন।",
     "ruleSlots": "সঠিক শক্তি বেছে মাঝের ৫০০ পয়েন্টের স্লটে লক্ষ্য করুন।",
-    "ruleBingo": "পাশাপাশি ৩টি স্লট জ্বালালে +500 বিঙ্গো বোনাস পাবেন!"
+    "ruleBingo": "পাশাপাশি ৩টি স্লট জ্বালালে +500 বিঙ্গো বোনাস পাবেন!",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "appTitle": "Pinball Line",
@@ -938,7 +971,8 @@ const gameMessages = {
     "howToTitle": "Cara bermain",
     "ruleLaunch": "Tahan Spasi atau tombol untuk menarik pegas, lalu lepas untuk meluncurkan 10 kelereng.",
     "ruleSlots": "Atur tenaga tarikan agar kelereng jatuh ke slot bernilai tinggi (tengah 500 poin).",
-    "ruleBingo": "Nyalakan 3 slot bersebelahan untuk bonus Bingo +500!"
+    "ruleBingo": "Nyalakan 3 slot bersebelahan untuk bonus Bingo +500!",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "appTitle": "Pinball Line",
@@ -956,7 +990,8 @@ const gameMessages = {
     "howToTitle": "Cách chơi",
     "ruleLaunch": "Giữ Space hoặc nút bắn để kéo lò xo, thả tay để bắn lần lượt 10 viên bi.",
     "ruleSlots": "Canh lực bắn qua lưới đinh để rơi vào ô điểm cao (ô giữa 500 điểm).",
-    "ruleBingo": "Thắp sáng 3 ô liền kề để nhận thưởng Bingo +500!"
+    "ruleBingo": "Thắp sáng 3 ô liền kề để nhận thưởng Bingo +500!",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "appTitle": "Pinball Line",
@@ -974,7 +1009,8 @@ const gameMessages = {
     "howToTitle": "วิธีเล่น",
     "ruleLaunch": "กด Space หรือปุ่มค้างเพื่อดึงสปริง แล้วปล่อยเพื่อยิงลูกแก้วทั้งหมด 10 ลูก",
     "ruleSlots": "กะแรงยิงให้ลูกแก้วผ่านตะปูลงช่องคะแนนสูง (ช่องกลาง 500 คะแนน)",
-    "ruleBingo": "เปิดไฟช่องติดกัน 3 ช่องรับโบนัสบิงโก +500 ทันที!"
+    "ruleBingo": "เปิดไฟช่องติดกัน 3 ช่องรับโบนัสบิงโก +500 ทันที!",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
