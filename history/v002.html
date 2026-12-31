@@ -1,0 +1,2060 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Pinball Line — a minimalist retro night-market pinball board with spring plunger gauge, peg grid, and 3-light bingo bonus.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Pinball Line">
+  <meta property="og:description" content="Hold to pull the spring plunger and launch 10 marbles through the geometric peg grid. Light 3 adjacent slots for +500 Bingo.">
+  <title>Pinball Line</title>
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #232a25;
+  --soft: #5c665f;
+  --accent: #2f5a47;
+  --accent-ink: #f8f7f2;
+  --line: #dfddd3;
+  --btn: #e8e6dc;
+  --board-frame: #1c2023;
+  --radius: 12px;
+  --top-gap: 40px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body[data-theme="lcd"] {
+  --bg: #d9dfc9;
+  --surface: #e6ebd7;
+  --ink: #1e271b;
+  --soft: #43503d;
+  --accent: #222e1f;
+  --accent-ink: #d9dfc9;
+  --line: #b4bfa0;
+  --btn: #c8d1b5;
+  --board-frame: #9aa880;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+@supports (height: 1svh) { :root { --top-gap: clamp(20px, 3svh, 40px); } }
+@media (max-width: 600px) { :root { --top-gap: 8px; } }
+@media (max-height: 500px) { :root { --top-gap: 6px; } }
+
+html, body { margin: 0; padding: 0; min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--ink); }
+body {
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right, 0px))
+           max(12px, env(safe-area-inset-bottom, 0px))
+           max(14px, env(safe-area-inset-left, 0px));
+  display: flex;
+  justify-content: center;
+}
+
+.app-shell { width: min(100%, 56rem); min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+.brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.brand strong { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+.meta-line { font-size: 0.82rem; color: var(--soft); white-space: nowrap; user-select: text; -webkit-user-select: text; }
+.top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+button, select, #offline {
+  min-width: 44px; min-height: 44px; font: inherit; border: 0; border-radius: 10px;
+  background: var(--btn); color: inherit; padding: 8px 12px; cursor: pointer; touch-action: manipulation;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+}
+button:disabled { opacity: 0.45; cursor: default; }
+button:active:not(:disabled) { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.icon-btn { width: 44px; height: 44px; padding: 0; font-weight: 700; }
+.pill-btn { height: 44px; padding: 0 12px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; }
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; align-items: start; min-width: 0; }
+.stage-col { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
+
+.mobile-hud {
+  display: none; width: 100%; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 6px 12px; align-items: center; justify-content: space-between; gap: 8px;
+}
+.mh-item { display: flex; flex-direction: column; min-width: 0; }
+.mh-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--soft); line-height: 1.1; }
+.mh-item output { font-size: 1.04rem; font-weight: 700; line-height: 1.2; }
+
+.stage-wrap {
+  position: relative; width: 100%; max-width: 400px; aspect-ratio: 9 / 11; max-height: min(490px, calc(100dvh - 180px));
+  background: var(--board-frame); border-radius: 14px; overflow: hidden; border: 2px solid var(--line);
+  user-select: none; -webkit-user-select: none; touch-action: none;
+}
+#board { display: block; width: 100%; height: 100%; }
+
+.stage-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(20, 24, 26, 0.56); }
+body[data-theme="lcd"] .stage-overlay { background: rgba(154, 168, 128, 0.8); }
+
+.overlay-card {
+  width: min(100%, 280px); max-height: 100%; overflow-y: auto; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 14px; padding: 16px 14px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.overlay-title { margin: 0; font-size: 1.3rem; font-weight: 800; }
+.overlay-sub { margin: 0; font-size: 0.86rem; color: var(--soft); }
+.badge-new { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+.final-score { font-size: 2.2rem; font-weight: 800; line-height: 1.05; }
+.overlay-actions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.primary-btn { width: 100%; min-height: 46px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.secondary-btn { width: 100%; min-height: 44px; background: var(--btn); color: var(--ink); font-weight: 600; }
+
+.launch-bar { width: min(100%, 400px); display: flex; flex-direction: column; gap: 6px; }
+.power-track { width: 100%; height: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.power-fill { height: 100%; width: 0%; background: var(--accent); }
+.launch-btn {
+  width: 100%; min-height: 52px; background: var(--accent); color: var(--accent-ink);
+  font-weight: 700; font-size: 0.98rem; border-radius: 12px; user-select: none; -webkit-user-select: none;
+}
+
+.side-panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+.stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stat-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stat-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--soft); }
+.stat-num { font-size: 1.45rem; font-weight: 800; line-height: 1.15; }
+.action-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.share-btn { width: 100%; min-height: 44px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.desk-keys { margin: 0; font-size: 0.78rem; color: var(--soft); }
+
+dialog { color: var(--ink); width: min(92vw, 28rem); max-height: 86dvh; overflow: auto; border: 0; border-radius: 16px; background: var(--surface); padding: 20px; }
+dialog::backdrop { background: rgba(25, 32, 28, 0.45); }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+h2 { margin: 0; font-size: 1.2rem; }
+h3 { margin: 1rem 0 0.25rem; font-size: 0.95rem; }
+p { margin-top: 0.25rem; }
+.lang-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 0.75rem; }
+.lang-row label { font-weight: 600; flex: 0 0 auto; }
+#language { flex: 1 1 auto; min-width: min(7.4rem, 100%); max-width: 100%; white-space: nowrap; }
+.how-to { margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
+.how-to ul { margin: 0.35rem 0 0; padding-inline-start: 1.2rem; font-size: 0.9rem; line-height: 1.5; }
+.how-to li { margin-bottom: 0.35rem; }
+#offline { display: block; margin-top: 1rem; text-align: center; overflow-wrap: anywhere; }
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--btn); overflow-wrap: anywhere; margin-top: 0.75rem; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+footer { border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: 0.85rem; font-size: 0.9rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--soft); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--btn); text-decoration: none; padding: 8px 12px; border-radius: 10px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+
+#toast {
+  display: none; position: fixed; inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%); margin: 0; padding: 10px 16px; border: 0; border-radius: 999px;
+  background: var(--ink); color: var(--surface); font-size: 0.92rem; max-width: min(92vw, 24rem);
+  text-align: center; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); pointer-events: none; opacity: 0; transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show { display: block; opacity: 1; }
+
+@media (max-width: 859px) {
+  .app-shell { gap: 8px; }
+  .topbar { min-height: 44px; }
+  .brand strong { font-size: 1.05rem; }
+  .meta-line { font-size: 0.74rem; }
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .mobile-hud { display: flex; }
+  .stage-wrap { max-width: 100%; max-height: min(46dvh, 380px); width: auto; }
+  .launch-bar { width: 100%; }
+  .telemetry-card, .info-card { display: none; }
+  .side-panel { gap: 8px; }
+  .card { padding: 8px 10px; }
+}
+
+@media (max-height: 500px) and (min-width: 600px) {
+  body { padding-block: 4px; }
+  .app-shell { gap: 4px; }
+  .topbar { min-height: 44px; }
+  .workspace { grid-template-columns: minmax(0, 1fr) 280px; gap: 10px; align-items: stretch; }
+  .stage-col { gap: 6px; justify-content: center; }
+  .mobile-hud { display: none; }
+  .telemetry-card { display: block; }
+  .info-card { display: none; }
+  .stage-wrap { position: relative; max-height: calc(100dvh - 122px); width: auto; }
+  .stage-overlay { inset: 0; padding: 6px; border-radius: 12px; }
+  .overlay-card { width: 100%; padding: 8px 10px; gap: 5px; }
+  .overlay-title { font-size: 1.05rem; }
+  .final-score { font-size: 1.5rem; }
+  .launch-btn { min-height: 44px; }
+  .side-panel { gap: 6px; }
+  .card { padding: 7px 10px; }
+  .stat-grid { gap: 4px; }
+  .stat-num { font-size: 1.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+}
+
+/* Retro Encyclopedia Desktop Fullscreen Standard */
+.stage-col:fullscreen, .play-col:fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: 14px 20px !important;
+  background: var(--bg, #0b1020) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+  gap: 8px !important;
+}
+.stage-col:fullscreen .stage-wrap, .play-col:fullscreen .stage-wrap {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.stage-col:fullscreen canvas, .play-col:fullscreen canvas {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+.fs-exit-btn {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 40;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.28);
+  background: rgba(15, 23, 42, 0.88);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fs-exit-btn[hidden] { display: none !important; }
+@media (max-width: 520px) {
+  #fullscreenBtn { display: none !important; }
+}
+</style>
+</head>
+<body data-theme="geo">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong data-text="appTitle">Pinball Line</strong>
+        <span class="meta-line" dir="ltr"><small id="version"></small> · by TaiOne</span>
+      </div>
+      <div class="top-actions">
+        <button id="themeToggle" type="button" class="pill-btn" aria-label="Switch visual theme">GEO</button>
+        <button id="muteBtn" type="button" class="icon-btn" aria-label="Toggle sound" aria-pressed="false">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="fullscreenBtn" type="button" class="icon-btn" aria-label="Fullscreen" title="Fullscreen (F)">⛶</button>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-col" aria-label="Pinball board">
+        <button id="fsExitBtn" type="button" class="fs-exit-btn" hidden>✕</button>
+        <div class="mobile-hud" aria-live="off">
+          <div class="mh-item">
+            <span class="mh-label" data-text="score">Score</span>
+            <output id="mScoreVal" class="num" dir="ltr">0</output>
+          </div>
+          <div class="mh-item">
+            <span class="mh-label" data-text="balls">Balls</span>
+            <output id="mBallsVal" class="num" dir="ltr">10</output>
+          </div>
+          <div class="mh-item">
+            <span class="mh-label" data-text="best">Best</span>
+            <output id="mBestVal" class="num" dir="ltr">0</output>
+          </div>
+        </div>
+
+        <div class="stage-wrap">
+          <canvas id="board" width="360" height="440" role="img" aria-label="Pinball Line peg board"></canvas>
+
+          <div id="stageOverlay" class="stage-overlay" hidden>
+            <div class="overlay-card">
+              <span id="newBestBadge" class="badge-new" data-text="newBest" hidden>New Best</span>
+              <h2 class="overlay-title" data-text="roundOver">Round Complete</h2>
+              <output id="finalScoreVal" class="final-score num" dir="ltr">0</output>
+              <p class="overlay-sub"><span data-text="bingos">Bingos</span>: <strong id="finalBingoVal" class="num" dir="ltr">0</strong></p>
+              <div class="overlay-actions">
+                <button id="retryBtn" type="button" class="primary-btn" data-text="playAgain">Play Again</button>
+                <button id="overlayShareBtn" type="button" class="secondary-btn" data-text="shareChallenge">Share</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="launch-bar">
+          <div class="power-track"><div id="powerFill" class="power-fill"></div></div>
+          <button id="launchBtn" type="button" class="launch-btn" data-text="holdLaunch">Hold to Launch</button>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Stats and controls">
+        <div class="card telemetry-card">
+          <div class="stat-grid">
+            <div class="stat-cell">
+              <span class="stat-label" data-text="score">Score</span>
+              <output id="scoreVal" class="stat-num num" dir="ltr">0</output>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-text="best">Best</span>
+              <output id="bestVal" class="stat-num num" dir="ltr">0</output>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-text="balls">Balls</span>
+              <output id="ballsVal" class="stat-num num" dir="ltr">10</output>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-text="bingos">Bingos</span>
+              <output id="bingoVal" class="stat-num num" dir="ltr">0</output>
+            </div>
+          </div>
+        </div>
+
+        <div class="card action-card">
+          <button id="restartBtn" type="button" class="secondary-btn" data-text="restart">Restart</button>
+          <button id="share" type="button" class="share-btn" data-text="shareChallenge">Share</button>
+        </div>
+
+        <div class="card info-card">
+          <p class="desk-keys" data-text="deskKeys">Hold Space / Button to Charge · Release to Launch</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <div class="lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+    <div class="how-to">
+      <h3 data-text="howToTitle">How to play</h3>
+      <ul>
+        <li data-text="ruleLaunch">Hold Space or the Launch button to pull the spring plunger, then release to fire each of your 10 marbles.</li>
+        <li data-text="ruleSlots">Control your pull strength to aim across the peg grid toward high-value slots (up to 500 pts in the center).</li>
+        <li data-text="ruleBingo">Light up any 3 adjacent slots to trigger a +500 Bingo bonus and clear those three lights for another chain!</li>
+      </ul>
+    </div>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pinball-line&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "share": "分享",
+    "shareCopied": "已複製連結。",
+    "shareFailed": "無法分享或複製連結。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
+    "share": "分享",
+    "shareCopied": "已复制链接。",
+    "shareFailed": "无法分享或复制链接。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
+    "share": "共有",
+    "shareCopied": "リンクをコピーしました。",
+    "shareFailed": "リンクを共有またはコピーできませんでした。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
+    "share": "공유",
+    "shareCopied": "링크를 복사했습니다.",
+    "shareFailed": "링크를 공유하거나 복사할 수 없습니다.",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "moreApps": "Más apps de TaiOne ↗",
+    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
+    "share": "Compartir",
+    "shareCopied": "Enlace copiado.",
+    "shareFailed": "No se pudo compartir ni copiar el enlace.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
+    "share": "Compartilhar",
+    "shareCopied": "Link copiado.",
+    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "moreApps": "Plus d’apps de TaiOne ↗",
+    "moreAppsAria": "Plus d’apps de TaiOne (s’ouvre dans un nouvel onglet)",
+    "share": "Partager",
+    "shareCopied": "Lien copié.",
+    "shareFailed": "Impossible de partager ou de copier le lien.",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
+    "share": "Teilen",
+    "shareCopied": "Link kopiert.",
+    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "moreApps": "Altre app di TaiOne ↗",
+    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
+    "share": "Condividi",
+    "shareCopied": "Link copiato.",
+    "shareFailed": "Impossibile condividere o copiare il link.",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
+    "share": "Поделиться",
+    "shareCopied": "Ссылка скопирована.",
+    "shareFailed": "Не удалось поделиться или скопировать ссылку.",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "moreApps": "TaiOne’un diğer uygulamaları ↗",
+    "moreAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)",
+    "share": "Paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareFailed": "Bağlantı paylaşılamadı veya kopyalanamadı.",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "moreApps": "المزيد من تطبيقات TaiOne ↗",
+    "moreAppsAria": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
+    "share": "مشاركة",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareFailed": "تعذّرت مشاركة الرابط أو نسخه.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "moreApps": "TaiOne के अन्य ऐप ↗",
+    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
+    "share": "शेयर करें",
+    "shareCopied": "लिंक कॉपी किया गया।",
+    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
+    "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খুলবে)",
+    "share": "শেয়ার করুন",
+    "shareCopied": "লিঙ্ক কপি হয়েছে।",
+    "shareFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "moreApps": "Aplikasi TaiOne lainnya ↗",
+    "moreAppsAria": "Aplikasi TaiOne lainnya (terbuka di tab baru)",
+    "share": "Bagikan",
+    "shareCopied": "Tautan disalin.",
+    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "moreApps": "Ứng dụng khác của TaiOne ↗",
+    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
+    "share": "Chia sẻ",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareFailed": "Không thể chia sẻ hoặc sao chép liên kết.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
+    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
+    "share": "แชร์",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+const gameMessages = {
+  "en": {
+    "appTitle": "Pinball Line",
+    "score": "Score",
+    "best": "Best",
+    "balls": "Balls",
+    "bingos": "Bingos",
+    "holdLaunch": "Hold to Launch",
+    "roundOver": "Round Complete",
+    "newBest": "New Best",
+    "restart": "Restart",
+    "playAgain": "Play Again",
+    "shareChallenge": "Share",
+    "deskKeys": "Hold Space / Button to Charge · Release to Launch",
+    "howToTitle": "How to play",
+    "ruleLaunch": "Hold Space or the Launch button to pull the spring plunger, then release to fire each of your 10 marbles.",
+    "ruleSlots": "Control your pull strength to aim across the peg grid toward high-value slots (up to 500 pts in the center).",
+    "ruleBingo": "Light up any 3 adjacent slots to trigger a +500 Bingo bonus and clear those three lights for another chain!"
+  },
+  "zh-TW": {
+    "appTitle": "夜市彈珠台",
+    "score": "分數",
+    "best": "最佳",
+    "balls": "剩餘彈珠",
+    "bingos": "賓果連線",
+    "holdLaunch": "按住蓄力發射",
+    "roundOver": "本局結束",
+    "newBest": "新紀錄",
+    "restart": "重來",
+    "playAgain": "再玩一局",
+    "shareChallenge": "分享戰績",
+    "deskKeys": "按住空白鍵／按鈕蓄力 · 放開發射彈珠",
+    "howToTitle": "玩法說明",
+    "ruleLaunch": "按住空白鍵或發射按鈕拉開右側彈簧拉桿，看準蓄力刻度放開發射共 10 顆彈珠。",
+    "ruleSlots": "控制拉桿力道讓彈珠穿過極簡釘陣落入高分槽位（正中央高達 500 分）。",
+    "ruleBingo": "點亮任意相鄰 3 盞槽位燈即觸發 +500 賓果加分並重置該 3 燈繼續連線！"
+  },
+  "zh-CN": {
+    "appTitle": "夜市弹珠台",
+    "score": "分数",
+    "best": "最佳",
+    "balls": "剩余弹珠",
+    "bingos": "宾果连线",
+    "holdLaunch": "按住蓄力发射",
+    "roundOver": "本局结束",
+    "newBest": "新纪录",
+    "restart": "重来",
+    "playAgain": "再玩一局",
+    "shareChallenge": "分享战绩",
+    "deskKeys": "按住空格／按钮蓄力 · 松开发射弹珠",
+    "howToTitle": "玩法说明",
+    "ruleLaunch": "按住空格或发射按钮拉开右侧弹簧拉杆，看准蓄力刻度松开发射共 10 颗弹珠。",
+    "ruleSlots": "控制拉杆力度让弹珠穿过极简钉阵落入高分槽位（正中央高达 500 分）。",
+    "ruleBingo": "点亮任意相邻 3 盏槽位灯即触发 +500 宾果加分并重置继续连线！"
+  },
+  "ja": {
+    "appTitle": "ピンボールライン",
+    "score": "スコア",
+    "best": "ベスト",
+    "balls": "残り玉",
+    "bingos": "ビンゴ",
+    "holdLaunch": "長押しで発射",
+    "roundOver": "ラウンド終了",
+    "newBest": "新記録",
+    "restart": "リスタート",
+    "playAgain": "もう一度",
+    "shareChallenge": "共有",
+    "deskKeys": "Space / ボタン長押しでチャージ · 離して発射",
+    "howToTitle": "遊び方",
+    "ruleLaunch": "Spaceまたはボタンを長押ししてバネを引き、離して全10玉を打ち出します。",
+    "ruleSlots": "力加減を調整して釘の間を抜け、高得点スロット（中央500点）を狙いましょう。",
+    "ruleBingo": "隣り合う3つのスロットを点灯させると+500ビンゴボーナス！"
+  },
+  "ko": {
+    "appTitle": "핀볼 라인",
+    "score": "점수",
+    "best": "최고",
+    "balls": "남은 구슬",
+    "bingos": "빙고",
+    "holdLaunch": "길게 눌러 발사",
+    "roundOver": "라운드 종료",
+    "newBest": "신기록",
+    "restart": "다시 시작",
+    "playAgain": "다시 플레이",
+    "shareChallenge": "공유",
+    "deskKeys": "Space / 버튼 길게 눌러 충전 · 떼면 발사",
+    "howToTitle": "플레이 방법",
+    "ruleLaunch": "Space나 발사 버튼을 길게 눌러 스프링을 당긴 뒤 놓아 10개의 구슬을 발사하세요.",
+    "ruleSlots": "힘을 조절해 못 사이를 통과하고 중앙 500점 슬롯을 노려보세요.",
+    "ruleBingo": "인접한 슬롯 3개를 켜면 +500 빙고 보너스가 발동합니다!"
+  },
+  "es": {
+    "appTitle": "Pinball Line",
+    "score": "Puntos",
+    "best": "Mejor",
+    "balls": "Bolas",
+    "bingos": "Bingos",
+    "holdLaunch": "Mantén para lanzar",
+    "roundOver": "Ronda terminada",
+    "newBest": "Nuevo récord",
+    "restart": "Reiniciar",
+    "playAgain": "Jugar de nuevo",
+    "shareChallenge": "Compartir",
+    "deskKeys": "Mantén Espacio / Botón · Suelta para lanzar",
+    "howToTitle": "Cómo jugar",
+    "ruleLaunch": "Mantén Espacio o el botón para tensar el resorte y suelta para lanzar tus 10 canicas.",
+    "ruleSlots": "Ajusta la fuerza para caer en las ranuras de mayor valor (500 pts en el centro).",
+    "ruleBingo": "Ilumina 3 ranuras seguidas para lograr +500 puntos de Bingo."
+  },
+  "pt": {
+    "appTitle": "Pinball Line",
+    "score": "Pontos",
+    "best": "Melhor",
+    "balls": "Bolas",
+    "bingos": "Bingos",
+    "holdLaunch": "Segure para lançar",
+    "roundOver": "Rodada concluída",
+    "newBest": "Novo recorde",
+    "restart": "Reiniciar",
+    "playAgain": "Jogar novamente",
+    "shareChallenge": "Compartilhar",
+    "deskKeys": "Segure Espaço / Botão · Solte para lançar",
+    "howToTitle": "Como jogar",
+    "ruleLaunch": "Segure Espaço ou o botão para puxar a mola e solte para lançar suas 10 bolinhas.",
+    "ruleSlots": "Controle a força para acertar as canaletas de maior pontuação (500 no centro).",
+    "ruleBingo": "Acenda 3 canaletas vizinhas para ganhar +500 de bônus Bingo!"
+  },
+  "fr": {
+    "appTitle": "Pinball Line",
+    "score": "Score",
+    "best": "Record",
+    "balls": "Billes",
+    "bingos": "Bingos",
+    "holdLaunch": "Maintenir pour tirer",
+    "roundOver": "Manche terminée",
+    "newBest": "Nouveau record",
+    "restart": "Recommencer",
+    "playAgain": "Rejouer",
+    "shareChallenge": "Partager",
+    "deskKeys": "Maintenez Espace / Bouton · Relâchez pour tirer",
+    "howToTitle": "Règles du jeu",
+    "ruleLaunch": "Maintenez Espace ou le bouton pour tendre le ressort puis relâchez vos 10 billes.",
+    "ruleSlots": "Dosez la puissance pour viser les cases centrales jusqu’à 500 points.",
+    "ruleBingo": "Allumez 3 cases adjacentes pour déclencher un bonus Bingo de +500 !"
+  },
+  "de": {
+    "appTitle": "Pinball Line",
+    "score": "Punkte",
+    "best": "Rekord",
+    "balls": "Kugeln",
+    "bingos": "Bingos",
+    "holdLaunch": "Halten & Abschuss",
+    "roundOver": "Runde beendet",
+    "newBest": "Neuer Rekord",
+    "restart": "Neustart",
+    "playAgain": "Nochmal",
+    "shareChallenge": "Teilen",
+    "deskKeys": "Leertaste / Button halten · Loslassen zum Abschuss",
+    "howToTitle": "Spielanleitung",
+    "ruleLaunch": "Halte Leertaste oder Button gedrückt, um die Feder zu spannen und 10 Kugeln abzufeuern.",
+    "ruleSlots": "Steuere die Kraft durch das Nagelfeld in die hohen Punktfächer (Mitte: 500).",
+    "ruleBingo": "Drei benachbarte beleuchtete Fächer bringen +500 Bingo-Bonus!"
+  },
+  "it": {
+    "appTitle": "Pinball Line",
+    "score": "Punti",
+    "best": "Record",
+    "balls": "Biglie",
+    "bingos": "Bingo",
+    "holdLaunch": "Tieni per lanciare",
+    "roundOver": "Round completato",
+    "newBest": "Nuovo record",
+    "restart": "Ricomincia",
+    "playAgain": "Rigioca",
+    "shareChallenge": "Condividi",
+    "deskKeys": "Tieni Spazio / Pulsante · Rilascia per lanciare",
+    "howToTitle": "Come giocare",
+    "ruleLaunch": "Tieni premuto Spazio o il pulsante per caricare la molla e lanciare le 10 biglie.",
+    "ruleSlots": "Dosa la spinta attraverso i perni verso le caselle centrali da 500 punti.",
+    "ruleBingo": "Accendi 3 caselle vicine per un bonus Bingo da +500!"
+  },
+  "ru": {
+    "appTitle": "Pinball Line",
+    "score": "Счёт",
+    "best": "Рекорд",
+    "balls": "Шарики",
+    "bingos": "Бинго",
+    "holdLaunch": "Держите для пуска",
+    "roundOver": "Раунд окончен",
+    "newBest": "Новый рекорд",
+    "restart": "Заново",
+    "playAgain": "Ещё раз",
+    "shareChallenge": "Поделиться",
+    "deskKeys": "Удерживайте Пробел / кнопку · Отпустите для пуска",
+    "howToTitle": "Как играть",
+    "ruleLaunch": "Удерживайте Пробел или кнопку, чтобы натянуть пружину и запустить 10 шариков.",
+    "ruleSlots": "Регулируйте силу броска, попадая в ценные лунки (до 500 в центре).",
+    "ruleBingo": "Зажгите 3 соседние лунки ради бонуса +500 Бинго!"
+  },
+  "tr": {
+    "appTitle": "Pinball Line",
+    "score": "Puan",
+    "best": "En İyi",
+    "balls": "Bilye",
+    "bingos": "Bingo",
+    "holdLaunch": "Basılı Tut ve Fırlat",
+    "roundOver": "Tur Bitti",
+    "newBest": "Yeni Rekor",
+    "restart": "Yeniden",
+    "playAgain": "Tekrar Oyna",
+    "shareChallenge": "Paylaş",
+    "deskKeys": "Boşluk / Düğme basılı tut · Bırakıp fırlat",
+    "howToTitle": "Nasıl oynanır",
+    "ruleLaunch": "Yayı germek için Boşluk veya düğmeye basılı tut, bırakarak 10 bilyeni fırlat.",
+    "ruleSlots": "Gücü ayarlayarak çivilerden geçip ortadaki 500 puanlık yuvayı hedefle.",
+    "ruleBingo": "Yan yana 3 yuvayı yakarak +500 Bingo bonusu kazan!"
+  },
+  "ar": {
+    "appTitle": "Pinball Line",
+    "score": "النقاط",
+    "best": "الأفضل",
+    "balls": "الكرات",
+    "bingos": "بينغو",
+    "holdLaunch": "اضغط مطولًا للإطلاق",
+    "roundOver": "انتهت الجولة",
+    "newBest": "رقم جديد",
+    "restart": "إعادة",
+    "playAgain": "العب مجددًا",
+    "shareChallenge": "مشاركة",
+    "deskKeys": "اضغط مطولًا على مسافة / الزر · اترك للإطلاق",
+    "howToTitle": "طريقة اللعب",
+    "ruleLaunch": "اضغط مطولًا لسحب النابض ثم اترك لإطلاق كراتك العشر.",
+    "ruleSlots": "اضبط قوة السحب للوصول إلى الخانات العالية (حتى 500 في المنتصف).",
+    "ruleBingo": "أضئ 3 خانات متجاورة لتحصل على مكافأة بينغو +500!"
+  },
+  "hi": {
+    "appTitle": "Pinball Line",
+    "score": "स्कोर",
+    "best": "सर्वश्रेष्ठ",
+    "balls": "कंचे",
+    "bingos": "बिंगो",
+    "holdLaunch": "दबाए रखें और छोड़ें",
+    "roundOver": "राउंड पूरा",
+    "newBest": "नया रिकॉर्ड",
+    "restart": "फिर शुरू",
+    "playAgain": "फिर खेलें",
+    "shareChallenge": "साझा करें",
+    "deskKeys": "Space / बटन दबाए रखें · छोड़ने पर लॉन्च",
+    "howToTitle": "कैसे खेलें",
+    "ruleLaunch": "स्प्रिंग खींचने के लिए Space या बटन दबाए रखें और अपने 10 कंचे लॉन्च करें।",
+    "ruleSlots": "सही शक्ति चुनकर बीच के 500-अंक वाले स्लॉट पर निशाना लगाएँ।",
+    "ruleBingo": "लगातार 3 स्लॉट जलाने पर +500 बिंगो बोनस मिलता है!"
+  },
+  "bn": {
+    "appTitle": "Pinball Line",
+    "score": "স্কোর",
+    "best": "সেরা",
+    "balls": "মার্বেল",
+    "bingos": "বিঙ্গো",
+    "holdLaunch": "চেপে ধরে ছাড়ুন",
+    "roundOver": "রাউন্ড শেষ",
+    "newBest": "নতুন রেকর্ড",
+    "restart": "আবার শুরু",
+    "playAgain": "আবার খেলুন",
+    "shareChallenge": "শেয়ার",
+    "deskKeys": "Space / বোতাম চেপে ধরুন · ছেড়ে লঞ্চ করুন",
+    "howToTitle": "খেলার নিয়ম",
+    "ruleLaunch": "স্প্রিং টানতে Space বা বোতাম চেপে ধরুন এবং ১০টি মার্বেল ছুঁড়ুন।",
+    "ruleSlots": "সঠিক শক্তি বেছে মাঝের ৫০০ পয়েন্টের স্লটে লক্ষ্য করুন।",
+    "ruleBingo": "পাশাপাশি ৩টি স্লট জ্বালালে +500 বিঙ্গো বোনাস পাবেন!"
+  },
+  "id": {
+    "appTitle": "Pinball Line",
+    "score": "Skor",
+    "best": "Terbaik",
+    "balls": "Kelereng",
+    "bingos": "Bingo",
+    "holdLaunch": "Tahan untuk Luncur",
+    "roundOver": "Ronde Selesai",
+    "newBest": "Rekor Baru",
+    "restart": "Ulang",
+    "playAgain": "Main Lagi",
+    "shareChallenge": "Bagikan",
+    "deskKeys": "Tahan Spasi / Tombol · Lepas untuk meluncur",
+    "howToTitle": "Cara bermain",
+    "ruleLaunch": "Tahan Spasi atau tombol untuk menarik pegas, lalu lepas untuk meluncurkan 10 kelereng.",
+    "ruleSlots": "Atur tenaga tarikan agar kelereng jatuh ke slot bernilai tinggi (tengah 500 poin).",
+    "ruleBingo": "Nyalakan 3 slot bersebelahan untuk bonus Bingo +500!"
+  },
+  "vi": {
+    "appTitle": "Pinball Line",
+    "score": "Điểm",
+    "best": "Tốt nhất",
+    "balls": "Bi còn",
+    "bingos": "Bingo",
+    "holdLaunch": "Giữ để bắn",
+    "roundOver": "Hết lượt",
+    "newBest": "Kỷ lục mới",
+    "restart": "Chơi lại",
+    "playAgain": "Chơi lại",
+    "shareChallenge": "Chia sẻ",
+    "deskKeys": "Giữ Space / Nút để tích lực · Thả để bắn",
+    "howToTitle": "Cách chơi",
+    "ruleLaunch": "Giữ Space hoặc nút bắn để kéo lò xo, thả tay để bắn lần lượt 10 viên bi.",
+    "ruleSlots": "Canh lực bắn qua lưới đinh để rơi vào ô điểm cao (ô giữa 500 điểm).",
+    "ruleBingo": "Thắp sáng 3 ô liền kề để nhận thưởng Bingo +500!"
+  },
+  "th": {
+    "appTitle": "Pinball Line",
+    "score": "คะแนน",
+    "best": "ดีที่สุด",
+    "balls": "ลูกแก้ว",
+    "bingos": "บิงโก",
+    "holdLaunch": "กดค้างเพื่อยิง",
+    "roundOver": "จบรอบ",
+    "newBest": "สถิติใหม่",
+    "restart": "เริ่มใหม่",
+    "playAgain": "เล่นอีกครั้ง",
+    "shareChallenge": "แชร์",
+    "deskKeys": "กด Space / ปุ่มค้างเพื่อชาร์จ · ปล่อยเพื่อยิง",
+    "howToTitle": "วิธีเล่น",
+    "ruleLaunch": "กด Space หรือปุ่มค้างเพื่อดึงสปริง แล้วปล่อยเพื่อยิงลูกแก้วทั้งหมด 10 ลูก",
+    "ruleSlots": "กะแรงยิงให้ลูกแก้วผ่านตะปูลงช่องคะแนนสูง (ช่องกลาง 500 คะแนน)",
+    "ruleBingo": "เปิดไฟช่องติดกัน 3 ช่องรับโบนัสบิงโก +500 ทันที!"
+  }
+};
+
+for (const [lang, extra] of Object.entries(gameMessages)) {
+  if (messages[lang]) Object.assign(messages[lang], extra);
+}
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+(function (root) {
+  const FIXED_DT = 1 / 60;
+  const W = 360;
+  const H = 440;
+  const BALL_R = 7;
+  const PEG_R = 4.5;
+  const GRAVITY = 520;
+  const BALLS_PER_ROUND = 10;
+  const SLOTS = 7; // bottom score slots
+  const SLOT_POINTS = [50, 100, 200, 500, 200, 100, 50];
+
+  function createPegs() {
+    const pegs = [];
+    const rows = 7;
+    const topY = 104;
+    const rowGap = 36;
+    const playW = W - 44; // leave right launcher channel (x: 320..360)
+    for (let r = 0; r < rows; r++) {
+      const cols = r % 2 === 0 ? 6 : 7;
+      const margin = r % 2 === 0 ? 34 : 20;
+      const step = (playW - margin * 2) / (cols - 1);
+      for (let c = 0; c < cols; c++) {
+        pegs.push({
+          x: margin + c * step,
+          y: topY + r * rowGap,
+          lit: 0
+        });
+      }
+    }
+    return pegs;
+  }
+
+  function createInitialState() {
+    return {
+      status: 'playing', // 'playing' | 'ended'
+      pegs: createPegs(),
+      ballsLeft: BALLS_PER_ROUND,
+      ball: null, // { x, y, vx, vy, inLane }
+      score: 0,
+      litSlots: new Array(SLOTS).fill(false), // bingo bonus when 3 adjacent slots are lit
+      bingoCount: 0,
+      lastSlot: -1,
+      lastPoints: 0,
+      events: []
+    };
+  }
+
+  function launch(state, power = 0.7) {
+    if (state.status !== 'playing' || state.ball || state.ballsLeft <= 0) return false;
+    const pwr = Math.max(0.25, Math.min(1.0, power));
+    state.ballsLeft -= 1;
+    // Launch up the right chute; even minimum power (0.25) clears y=34 (v_min = sqrt(2*520*370) ~= 620.3)
+    const speedY = -(660 + pwr * 220);
+    state.ball = {
+      x: W - 20,
+      y: H - 36,
+      vx: 0,
+      vy: speedY,
+      inLane: true,
+      launchPower: pwr
+    };
+    state.events.push({ type: 'launch', power: pwr });
+    return true;
+  }
+
+  function stepFixed(state, dt = FIXED_DT) {
+    state.events = [];
+    for (const p of state.pegs) {
+      if (p.lit > 0) p.lit = Math.max(0, p.lit - dt * 3);
+    }
+
+    if (state.status !== 'playing' || !state.ball) return state;
+
+    const b = state.ball;
+    const playRight = W - 40;
+
+    if (b.inLane) {
+      b.vy += GRAVITY * dt;
+      b.y += b.vy * dt;
+      if (b.y <= 34) {
+        b.y = 34;
+        b.inLane = false;
+        // Convert remaining upward momentum + power into leftward horizontal arc across top
+        b.vx = -(150 + b.launchPower * 210);
+        b.vy = 20;
+      } else if (b.vy > 0 && b.y > H - 36) {
+        // Safety fallback: always clear the chute if velocity was damped
+        b.y = H - 36;
+        b.vy = -680;
+      }
+      return state;
+    }
+
+    b.vy += GRAVITY * dt;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+
+    // Playfield walls
+    if (b.x < BALL_R + 6) { b.x = BALL_R + 6; b.vx = Math.abs(b.vx) * 0.72; }
+    else if (b.x > playRight - BALL_R) { b.x = playRight - BALL_R; b.vx = -Math.abs(b.vx) * 0.72; }
+    if (b.y < BALL_R + 6) { b.y = BALL_R + 6; b.vy = Math.abs(b.vy) * 0.65; }
+
+    // Peg collisions
+    for (const p of state.pegs) {
+      const dx = b.x - p.x;
+      const dy = b.y - p.y;
+      const dist = Math.hypot(dx, dy);
+      const minDist = BALL_R + PEG_R;
+      if (dist > 0.001 && dist < minDist) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        b.x = p.x + nx * minDist;
+        b.y = p.y + ny * minDist;
+        const dot = b.vx * nx + b.vy * ny;
+        if (dot < 0) {
+          const nudge = Math.abs(nx) < 0.05 ? (nx < 0 ? -14 : 14) : 0;
+          b.vx = (b.vx - 2 * dot * nx) * 0.76 + nudge;
+          b.vy = (b.vy - 2 * dot * ny) * 0.76;
+          p.lit = 1;
+          state.events.push({ type: 'peg' });
+        }
+      }
+    }
+
+    // Bottom slot capture
+    if (b.y >= H - 30) {
+      const slotW = playRight / SLOTS;
+      const slotIdx = Math.max(0, Math.min(SLOTS - 1, Math.floor(b.x / slotW)));
+      let pts = SLOT_POINTS[slotIdx];
+      state.litSlots[slotIdx] = true;
+
+      // Check 3-in-a-row bingo lights!
+      let bingo = false;
+      for (let i = 0; i <= SLOTS - 3; i++) {
+        if (state.litSlots[i] && state.litSlots[i + 1] && state.litSlots[i + 2]) {
+          bingo = true;
+          state.litSlots[i] = state.litSlots[i + 1] = state.litSlots[i + 2] = false;
+          state.bingoCount += 1;
+          pts += 500;
+          break;
+        }
+      }
+
+      state.score += pts;
+      state.lastSlot = slotIdx;
+      state.lastPoints = pts;
+      state.ball = null;
+      state.events.push({ type: bingo ? 'bingo' : 'slot', slot: slotIdx, pts });
+
+      if (state.ballsLeft <= 0) {
+        state.status = 'ended';
+        state.events.push({ type: 'ended', score: state.score });
+      }
+    }
+
+    return state;
+  }
+
+  const api = {
+    FIXED_DT,
+    W,
+    H,
+    BALL_R,
+    PEG_R,
+    SLOTS,
+    SLOT_POINTS,
+    BALLS_PER_ROUND,
+    createInitialState,
+    launch,
+    stepFixed
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.PinballLineEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+<script>
+'use strict';
+
+(function (root) {
+  let ctx = null;
+  let muted = false;
+
+  function ensureContext() {
+    if (muted) return null;
+    if (!ctx && typeof AudioContext !== 'undefined') {
+      try { ctx = new AudioContext(); } catch { return null; }
+    }
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function tone(freq, dur, type = 'triangle', gainVal = 0.08, endFreq = null, delay = 0) {
+    const ac = ensureContext();
+    if (!ac) return;
+    const now = ac.currentTime + delay;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.01);
+  }
+
+  const api = {
+    setMuted(val) { muted = Boolean(val); },
+    launch(power = 0.7) { tone(180 + power * 100, 0.12, 'sawtooth', 0.08, 420 + power * 180); },
+    peg() { tone(520 + Math.random() * 180, 0.04, 'triangle', 0.055); },
+    slot(pts = 100) { tone(pts >= 500 ? 784 : 440, 0.12, 'square', 0.075, pts >= 500 ? 1046 : 587); },
+    bingo() {
+      tone(523, 0.08, 'square', 0.08, null, 0);
+      tone(659, 0.08, 'square', 0.08, null, 0.08);
+      tone(784, 0.08, 'square', 0.08, null, 0.16);
+      tone(1046, 0.18, 'square', 0.09, null, 0.24);
+    },
+    release() {
+      if (!ctx) return;
+      try {
+        if (typeof ctx.close === 'function') ctx.close().catch(() => {});
+        else if (typeof ctx.suspend === 'function') ctx.suspend().catch(() => {});
+      } catch {}
+      ctx = null;
+    }
+  };
+
+  if (typeof root.addEventListener === 'function') {
+    root.addEventListener('pagehide', () => api.release());
+  }
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.PinballLineAudio = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+<script>
+'use strict';
+
+(() => {
+  const Engine = globalThis.PinballLineEngine;
+  const AudioFx = globalThis.PinballLineAudio;
+  const el = id => document.getElementById(id);
+
+  const STORAGE = {
+    lang: 'pinball-line.language',
+    theme: 'pinball-line.theme',
+    muted: 'pinball-line.muted',
+    best: 'pinball-line.best'
+  };
+
+  const language = el('language');
+  const dialog = document.querySelector('dialog');
+  const toast = el('toast');
+  let toastTimer = 0;
+
+  function showToast(message, durationMs = 1800) {
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    toast.textContent = String(message ?? '');
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+    }, durationMs);
+  }
+
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem('archive:pinball-line:v002:' + STORAGE.lang)); } catch {}
+  el('version').textContent = RELEASE;
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    language.add(new Option(text.name, code));
+  }
+
+  function currentT() {
+    const code = choice || detectLanguage(navigator.languages, navigator.language);
+    return { code, t: messages[code] || messages.en };
+  }
+  function readStore(key, fallback = '') {
+    try { const v = localStorage.getItem('archive:pinball-line:v002:' + key); return v === null ? fallback : v; } catch { return fallback; }
+  }
+  function writeStore(key, val) { try { localStorage.setItem('archive:pinball-line:v002:' + key, String(val)); } catch {} }
+
+  let theme = readStore(STORAGE.theme, 'geo') === 'lcd' ? 'lcd' : 'geo';
+  let muted = readStore(STORAGE.muted, '0') === '1';
+  AudioFx.setMuted(muted);
+
+  function getBest() { return parseInt(readStore(STORAGE.best, '0'), 10) || 0; }
+  function saveBest(score) {
+    if (score > getBest()) { writeStore(STORAGE.best, score); return true; }
+    return false;
+  }
+
+  let state = Engine.createInitialState();
+  let isNewBest = false;
+  let charging = false;
+  let chargeTime = 0;
+
+  globalThis.webAppCanReload = () => state.status === 'ended' || (state.ballsLeft === Engine.BALLS_PER_ROUND && !state.ball);
+
+  function applyTheme() {
+    document.body.dataset.theme = theme;
+    el('themeToggle').textContent = theme === 'lcd' ? 'LCD' : 'GEO';
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'lcd' ? '#d9dfc9' : '#f5f3ec');
+  }
+  function applyMuteUI() {
+    el('muteBtn').setAttribute('aria-pressed', String(muted));
+    el('iconSoundOn').hidden = muted;
+    el('iconSoundOff').hidden = !muted;
+  }
+
+  function syncUI() {
+    const best = Math.max(state.score, getBest());
+    el('scoreVal').textContent = String(state.score);
+    el('bestVal').textContent = String(best);
+    el('ballsVal').textContent = String(state.ballsLeft);
+    el('bingoVal').textContent = String(state.bingoCount);
+
+    el('mScoreVal').textContent = String(state.score);
+    el('mBallsVal').textContent = String(state.ballsLeft);
+    el('mBestVal').textContent = String(best);
+
+    el('launchBtn').disabled = state.status !== 'playing' || Boolean(state.ball) || state.ballsLeft <= 0;
+
+    el('stageOverlay').hidden = state.status !== 'ended';
+    if (state.status === 'ended') {
+      el('newBestBadge').hidden = !isNewBest;
+      el('finalScoreVal').textContent = String(state.score);
+      el('finalBingoVal').textContent = String(state.bingoCount);
+    }
+  }
+
+  function translate() {
+    const { code, t } = currentT();
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = t.appTitle || 'Pinball Line';
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    for (const id of ['language', 'help', 'close']) {
+      if (el(id) && t[id]) el(id).setAttribute('aria-label', t[id]);
+    }
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (t[key] !== undefined) node.textContent = t[key];
+    }
+    const moreApps = el('moreApps');
+    if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'pinball-line', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    syncUI();
+  }
+
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem('archive:pinball-line:v002:' + STORAGE.lang, choice);
+      else localStorage.removeItem('archive:pinball-line:v002:' + STORAGE.lang);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  function resetRound() {
+    charging = false;
+    chargeTime = 0;
+    el('powerFill').style.width = '0%';
+    isNewBest = false;
+    state = Engine.createInitialState();
+    syncUI();
+  }
+
+  function currentPower() {
+    // Smooth triangle wave oscillation 0.25..1.0 so players can time the exact gauge mark
+    const cycle = (chargeTime % 1.4) / 1.4;
+    const tri = cycle < 0.5 ? cycle * 2 : (1 - cycle) * 2;
+    return 0.25 + tri * 0.75;
+  }
+
+  function startCharge() {
+    if (state.status !== 'playing' || state.ball || state.ballsLeft <= 0) return;
+    charging = true;
+    chargeTime = 0;
+  }
+
+  function releaseCharge() {
+    if (!charging) return;
+    const pwr = currentPower();
+    charging = false;
+    chargeTime = 0;
+    el('powerFill').style.width = '0%';
+    if (Engine.launch(state, pwr)) {
+      AudioFx.launch(pwr);
+      syncUI();
+    }
+  }
+
+  async function handleShare() {
+    const { t } = currentT();
+    let url = '';
+    if (/^https?:$/.test(location.protocol)) {
+      url = new URL(location.origin + location.pathname).toString();
+    }
+    const title = t.appTitle || 'Pinball Line';
+    const text = `${title} — ${state.score} (${t.bingos}: ${state.bingoCount})`;
+    const summary = url ? `${text}\n${url}` : text;
+    if (typeof navigator.share === 'function') {
+      try { await navigator.share(url ? { title, text, url } : { title, text }); return; } catch (err) { if (err?.name === 'AbortError') return; }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try { await navigator.clipboard.writeText(summary); showToast(t.shareCopied); return; } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch { showToast(t.shareFailed); }
+  }
+
+  const launchBtn = el('launchBtn');
+  launchBtn.addEventListener('pointerdown', e => { e.preventDefault(); startCharge(); });
+  launchBtn.addEventListener('pointerup', () => releaseCharge());
+  launchBtn.addEventListener('pointercancel', () => { charging = false; el('powerFill').style.width = '0%'; });
+  launchBtn.addEventListener('pointerleave', () => { if (charging) releaseCharge(); });
+
+  el('help').onclick = () => dialog.showModal();
+  el('themeToggle').onclick = () => { theme = theme === 'geo' ? 'lcd' : 'geo'; writeStore(STORAGE.theme, theme); applyTheme(); };
+  el('muteBtn').onclick = () => { muted = !muted; AudioFx.setMuted(muted); writeStore(STORAGE.muted, muted ? '1' : '0'); applyMuteUI(); };
+  el('restartBtn').onclick = () => resetRound();
+  el('retryBtn').onclick = () => resetRound();
+  el('share').onclick = () => handleShare();
+  el('overlayShareBtn').onclick = () => handleShare();
+
+  window.addEventListener('keydown', e => {
+    if (dialog.open || e.repeat) return;
+    if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); startCharge(); }
+    else if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); resetRound(); }
+    else if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey) { el('muteBtn').click(); }
+  });
+  window.addEventListener('keyup', e => {
+    if (e.key === ' ' || e.key === 'ArrowDown') releaseCharge();
+  });
+  window.addEventListener('blur', () => { charging = false; el('powerFill').style.width = '0%'; });
+
+  const canvas = el('board');
+  const ctx = canvas.getContext('2d');
+
+  function getPalette() {
+    if (theme === 'lcd') {
+      return { bg: '#b4c096', lane: '#a4b186', wall: '#43503d', peg: '#43503d', pegLit: '#1e271b', ball: '#1e271b', slotLit: '#1e271b', text: '#1e271b', textInv: '#b4c096' };
+    }
+    return { bg: '#1c2023', lane: '#242a2e', wall: '#505a55', peg: '#85918a', pegLit: '#f5f3ec', ball: '#d99b26', slotLit: '#49a078', text: '#f5f3ec', textInv: '#1c2023' };
+  }
+
+  function render() {
+    const pal = getPalette();
+    const playRight = Engine.W - 40;
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, Engine.W, Engine.H);
+
+    // Launcher chute on right
+    ctx.fillStyle = pal.lane;
+    ctx.fillRect(playRight, 60, 40, Engine.H - 60);
+    ctx.fillStyle = pal.wall;
+    ctx.fillRect(playRight, 76, 3, Engine.H - 76);
+
+    // Spring plunger visual inside chute
+    const pwr = charging ? currentPower() : 0;
+    const plungerY = Engine.H - 28 + pwr * 20;
+    ctx.fillStyle = pal.peg;
+    ctx.fillRect(playRight + 10, plungerY, 20, 8);
+    ctx.fillRect(playRight + 18, plungerY + 8, 4, Engine.H - plungerY);
+
+    // Waiting marble in chute if ready
+    if (!state.ball && state.ballsLeft > 0) {
+      ctx.fillStyle = pal.ball;
+      ctx.beginPath();
+      ctx.arc(playRight + 20, plungerY - Engine.BALL_R - 1, Engine.BALL_R, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Pegs
+    for (const p of state.pegs) {
+      ctx.fillStyle = p.lit > 0.1 ? pal.pegLit : pal.peg;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Engine.PEG_R + (p.lit > 0.1 ? 1.5 : 0), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Bottom 7 score slots + Bingo lights
+    const slotW = playRight / Engine.SLOTS;
+    ctx.font = '700 11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    for (let i = 0; i < Engine.SLOTS; i++) {
+      const sx = i * slotW;
+      const lit = state.litSlots[i];
+      ctx.fillStyle = lit ? pal.slotLit : pal.lane;
+      ctx.fillRect(sx + 2, Engine.H - 36, slotW - 4, 34);
+      ctx.fillStyle = pal.wall;
+      ctx.fillRect(sx, Engine.H - 42, 2, 42);
+      ctx.fillStyle = lit ? pal.textInv : pal.text;
+      ctx.fillText(String(Engine.SLOT_POINTS[i]), sx + slotW / 2, Engine.H - 14);
+    }
+
+    // Active ball
+    if (state.ball) {
+      ctx.fillStyle = pal.ball;
+      ctx.beginPath();
+      ctx.arc(state.ball.x, state.ball.y, Engine.BALL_R, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  let lastTime = performance.now();
+  let accumulator = 0;
+
+  function frame(now) {
+    const rawDt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+    accumulator += rawDt;
+
+    if (charging) {
+      chargeTime += rawDt;
+      el('powerFill').style.width = `${Math.round(currentPower() * 100)}%`;
+    }
+
+    let changed = false;
+    while (accumulator >= Engine.FIXED_DT) {
+      Engine.stepFixed(state, Engine.FIXED_DT);
+      accumulator -= Engine.FIXED_DT;
+      for (const ev of state.events) {
+        if (ev.type === 'peg') AudioFx.peg();
+        else if (ev.type === 'bingo') { AudioFx.bingo(); changed = true; }
+        else if (ev.type === 'slot') { AudioFx.slot(ev.pts); changed = true; }
+        else if (ev.type === 'ended') { isNewBest = saveBest(state.score); changed = true; }
+      }
+    }
+
+    render();
+    if (changed) syncUI();
+    requestAnimationFrame(frame);
+  }
+
+  applyTheme();
+  applyMuteUI();
+  translate();
+  requestAnimationFrame(frame);
+})();
+
+;(function () {
+  const fsBtn = document.getElementById('fullscreenBtn');
+  const fsExitBtn = document.getElementById('fsExitBtn');
+  const fsTarget = document.querySelector('.play-col, .stage-col, main');
+  if (!fsBtn || !fsTarget) return;
+  if (!document.fullscreenEnabled) {
+    fsBtn.hidden = true;
+    return;
+  }
+  function toggleFs() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(function () {});
+    } else {
+      fsTarget.requestFullscreen().catch(function () {});
+    }
+  }
+  function syncFs() {
+    const isFs = !!document.fullscreenElement;
+    if (fsExitBtn) fsExitBtn.hidden = !isFs;
+  }
+  fsBtn.addEventListener('click', toggleFs);
+  if (fsExitBtn) fsExitBtn.addEventListener('click', toggleFs);
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (document.querySelector('dialog[open]')) return;
+    if (e.key && e.key.toLowerCase() === 'f') {
+      e.preventDefault();
+      toggleFs();
+    }
+  });
+})();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'pinball-line-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
